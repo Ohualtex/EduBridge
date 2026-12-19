@@ -1,0 +1,22 @@
+EduBridge - İnternetsiz Ders Asistanı
+=====================================
+
+İnternet ve kurulum gerekmez. Windows 10 veya 11 (64 bit) yeterlidir.
+
+1. USB belleği bilgisayara takın.
+2. "EduBridge-Baslat.bat" dosyasına çift tıklayın.
+3. Siyah pencerede "hazır" yazısını bekleyin. Tarayıcı kendiliğinden açılır.
+4. Tarayıcı açılmazsa pencerede yazan adresi (http://127.0.0.1:4173/) tarayıcıya yazın.
+5. Bitince siyah pencereyi kapatın.
+
+Daha hızlı açılması için klasörü bilgisayara kopyalayıp oradan da çalıştırabilirsiniz.
+
+Windows "bilinmeyen yayımcı" uyarısı verirse "Ek bilgi" > "Yine de çalıştır" seçin.
+
+Model açılamazsa ders notları ve alıştırmalar yine çalışır.
+
+İçerik
+------
+app\       EduBridge uygulaması
+runtime\   Node.js ve llama.cpp (llama-server, MIT lisansı)
+model\     Qwen3.5-0.8B, Q4_0 (Apache 2.0 lisansı)
