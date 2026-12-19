@@ -3,56 +3,66 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>EduBridge | Kesirleri karşılaştırma</title>
+    <title>EduBridge</title>
     <link rel="stylesheet" href="/style.css">
     <script type="module" src="/app.mjs"></script>
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="/">EduBridge</a>
-      <span>Bu cihazda çalışır</span>
-    </header>
-    <main>
-      <div class="intro">
-        <div>
-          <p class="eyebrow">Matematik</p>
-          <h1>Kesirleri<br> karşılaştırma</h1>
-          <p>Bir soruyla başla veya öğrendiklerini üç kısa alıştırmada dene.</p>
+    <div class="shell" id="workspace">
+      <aside class="sidebar" id="sidebar" aria-label="Sohbetler">
+        <div class="sidebar-top">
+          <strong class="brand">EduBridge</strong>
+          <button type="button" class="quiet mobile-only" id="close-sidebar">Kapat</button>
         </div>
-        <div class="fraction-figure" role="img" aria-label="İki eşit çubuk dörder parçaya ayrılmış. İlk çubukta bir, ikincide üç parça dolu. Dörtte bir, dörtte üçten küçüktür.">
-          <div class="fraction-row"><span>1/4</span><div class="fraction-bar"><i></i><i></i><i></i><i></i></div></div>
-          <div class="fraction-row"><span>3/4</span><div class="fraction-bar"><i></i><i></i><i></i><i></i></div></div>
-          <strong>1/4 &lt; 3/4</strong>
-        </div>
-      </div>
+        <button type="button" id="new-chat">Yeni sohbet</button>
+        <h2>Sohbetler</h2>
+        <nav id="chat-list" aria-label="Sohbet geçmişi"></nav>
+        <button type="button" class="quiet library-button" id="library-button">Ders notları</button>
+      </aside>
 
-      <div class="workspace">
-        <section class="panel" aria-labelledby="ask-heading">
-          <h2 id="ask-heading">Ders asistanına sor</h2>
-          <form id="question-form" aria-label="Ders sorusu">
-            <label for="question">Kesirlerle ilgili sorun</label>
-            <textarea id="question" name="question" rows="3" minlength="2" maxlength="300" required placeholder="Paydalar eşitse hangi kesir daha büyük olur?"></textarea>
-            <button id="ask-button" type="submit">Yanıt al</button>
-          </form>
-          <div id="answer" class="result" aria-live="polite" hidden></div>
-        </section>
+      <main class="main" id="main">
+        <header class="topbar">
+          <strong class="brand mobile-only">EduBridge</strong>
+          <button type="button" class="quiet mobile-only" id="open-sidebar" aria-label="Sohbetler" aria-controls="sidebar" aria-expanded="false">⋯</button>
+          <h1 id="screen-title" tabindex="-1">Yeni sohbet</h1>
+          <span class="offline">Çevrimdışı</span>
+          <button type="button" class="secondary" id="start-test">Test oluştur</button>
+        </header>
 
-        <section class="panel" aria-labelledby="notes-heading">
-          <h2 id="notes-heading">Ders notları</h2>
-          <div id="notes" class="notes" aria-live="polite"></div>
-        </section>
-
-        <section class="panel quiz-panel" aria-labelledby="quiz-heading">
-          <div class="quiz-header">
-            <div>
-              <h2 id="quiz-heading">Alıştırma</h2>
-              <p id="progress" aria-live="polite">Bu cihazda henüz bir alıştırma tamamlanmadı.</p>
+        <section id="chat-view" class="screen chat-view" aria-label="Ders sohbeti">
+          <div id="chat-scroll" class="chat-scroll">
+            <div id="welcome" class="welcome">
+              <h2>Ne öğrenmek istiyorsun?</h2>
+              <button type="button" id="example" class="secondary">Gölge neden büyür?</button>
             </div>
-            <button id="create-quiz" type="button" class="secondary">Yeni test oluştur</button>
+            <div id="transcript" class="transcript" role="log" aria-label="Mesajlar"></div>
           </div>
-          <div id="quiz"></div>
+          <form id="question-form" class="composer">
+            <label for="question" class="visually-hidden">Ders sorusu</label>
+            <textarea id="question" rows="1" minlength="2" maxlength="300" placeholder="Sorunu yaz…" required></textarea>
+            <button type="submit" id="send">Gönder</button>
+            <button type="button" id="stop" class="secondary" hidden>Durdur</button>
+          </form>
         </section>
-      </div>
-    </main>
+
+        <section id="test-view" class="screen task-view" aria-label="Test" hidden>
+          <button type="button" class="quiet back" id="back-to-chat">Sohbete dön</button>
+          <form id="topic-form" class="topic-form" hidden>
+            <label for="topic">Hangi konuyla ilgili test istiyorsun?</label>
+            <input id="topic" type="text" minlength="2" maxlength="300" required>
+            <button type="submit">Test oluştur</button>
+          </form>
+          <div id="test-content"></div>
+        </section>
+      </main>
+
+      <aside class="source-panel" id="source-panel" aria-label="Ders notları" hidden>
+        <div class="source-header">
+          <h2 id="panel-title" tabindex="-1">Ders notları</h2>
+          <button type="button" class="quiet" id="close-source">Kapat</button>
+        </div>
+        <div id="source-content" class="source-content"></div>
+      </aside>
+    </div>
   </body>
 </html>

@@ -1,21 +1,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { askQuestion, findSources } from './assistant.mjs';
-import { createQuiz, gradeAnswer } from './public/quiz.mjs';
+import { askQuestion, getFeedback } from './assistant.mjs';
+import { chatReply, explainTestAnswer, generateTestQuestion } from './chat.mjs';
+import { getLesson, lessonCatalog } from './lessons.mjs';
+import { createPractice, createQuiz, gradeAnswer, gradePractice } from './public/quiz.mjs';
 
-test('matches fraction examples and rejects unrelated questions before calling the model', async () => {
-  assert.equal(findSources('Paydalar eşitse 3/8 ile 5/8 nasıl karşılaştırılır?')[0].id, 'same-denominator');
-  assert.equal(findSources('Ortak payda nasıl bulunur?')[0].id, 'equivalent-fractions');
-  assert.equal(findSources('2/5 ve 2/7 hangisi?')[0].id, 'same-numerator');
-  const result = await askQuestion('Merkür Güneş’e ne kadar uzak?', {
-    modelPort: 1,
-    signal: AbortSignal.abort(),
-  });
-  assert.deepEqual(result, { kind: 'insufficient' });
+const offline = { modelPort: 1, signal: AbortSignal.abort() };
+
+test('answers two questions using their own fractions even when the source is the same', async () => {
+  const first = await askQuestion('3/8 ve 5/8 hangisi daha büyük?', offline);
+  const second = await askQuestion('2/9 ve 7/9 hangisi daha büyük?', offline);
+  assert.equal(first.source.id, 'same-denominator');
+  assert.deepEqual(second.source, first.source);
+  assert.match(first.answer, /^5\/8 daha büyüktür\. 3\/8 < 5\/8\./);
+  assert.match(second.answer, /^7\/9 daha büyüktür\. 2\/9 < 7\/9\./);
+  assert.match((await askQuestion('2/5 ile 2/7 hangisi daha küçük?', offline)).answer, /^2\/7 daha küçüktür/);
+  assert.match((await askQuestion('2/3 ve 4/6 eşit mi?', offline)).answer, /^İki kesir eşittir/);
 });
 
-test('only displays sources supplied to the model', async (context) => {
-  let sourceId = 'same-denominator';
+test('rejects unrelated and unsupported numeric questions before calling the model', async () => {
+  const result = await askQuestion('Merkür Güneş’e ne kadar uzak?', offline);
+  assert.deepEqual(result, { kind: 'insufficient' });
+  for (const question of ['1/0 ile 2/3 hangisi büyük?', '1/2 ile 1/3 topla', '-1/2 ile 2/3 hangisi büyük?']) {
+    assert.deepEqual(await askQuestion(question, offline), { kind: 'insufficient' });
+  }
+  assert.deepEqual(await askQuestion('Gölge neden oluşur?', offline), { kind: 'insufficient' });
+});
+
+test('returns a concise answer card and a source from the selected lesson', async (context) => {
+  let answerId = 'compare-same-denominator';
   context.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, 'http://127.0.0.1:8080/v1/chat/completions');
     const request = JSON.parse(options.body);
@@ -23,7 +36,7 @@ test('only displays sources supplied to the model', async (context) => {
     return Response.json({
       choices: [{
         finish_reason: 'stop',
-        message: { content: JSON.stringify({ id: sourceId }) },
+        message: { content: JSON.stringify({ id: answerId }) },
       }],
     });
   });
@@ -32,8 +45,27 @@ test('only displays sources supplied to the model', async (context) => {
   const answer = await askQuestion(question, config);
   assert.equal(answer.source.id, 'same-denominator');
   assert.match(answer.answer, /payı büyük olan kesir daha büyüktür/);
-  sourceId = 'invented-source';
-  await assert.rejects(askQuestion(question, config), /doğrulanamadı/);
+  assert.doesNotMatch(answer.answer, /Örneğin 5\/8/);
+  answerId = 'why-shadows-form';
+  const science = await askQuestion('Gölge neden oluşur?', { ...config, lesson: getLesson('light-and-shadows') });
+  assert.equal(science.source.id, 'shadow-formation');
+  assert.match(science.answer, /ışığı engeller/);
+  await assert.rejects(askQuestion(question, config), /unknown option/);
+});
+
+test('loads each subject and grades authored science and Turkish exercises', async () => {
+  assert.deepEqual(lessonCatalog.map(({ subject }) => subject), ['Matematik', 'Fen bilimleri', 'Türkçe']);
+  for (const id of ['light-and-shadows', 'main-idea']) {
+    const lesson = getLesson(id);
+    const [question] = createPractice(lesson);
+    const result = gradePractice(lesson, { ...question.attempt, answer: 0 });
+    assert.equal(result.correct, true);
+    assert.equal(result.solution, question.options[0].text);
+    assert.deepEqual(await getFeedback({ ...question.attempt, answer: 0 }, { ...offline, lesson }),
+      { kind: 'unnecessary' });
+  }
+  assert.equal((await getFeedback({ questionId: 'identify-topic', answer: 0 },
+    { ...offline, lesson: getLesson('light-and-shadows') })).kind, 'invalid');
 });
 
 test('grades fraction comparisons exactly and chooses the relevant next step', () => {
@@ -56,4 +88,64 @@ test('generates the three practice types within grading limits', () => {
       gradeAnswer({ ...question, answer: '=' }).sourceId,
     ), ['same-denominator', 'same-numerator', 'equivalent-fractions']);
   }
+});
+
+const shadow = { lessonId: 'light-and-shadows', id: 'shadow-size' };
+const shadowQuote = 'Cisim perdeye yaklaştırılırsa gölgesi küçülür.';
+const localModel = { modelPort: 8080, signal: new AbortController().signal };
+
+function stubModel(context, reply) {
+  context.mock.method(globalThis, 'fetch', async (_url, options) => Response.json({
+    choices: [{
+      finish_reason: 'stop',
+      message: { content: JSON.stringify(reply(JSON.parse(options.body))) },
+    }],
+  }));
+}
+
+test('routes a question across lessons and includes the matching recent turn for a follow-up', async (context) => {
+  stubModel(context, ({ messages }) => {
+    assert.match(messages[0].content, /light-and-shadows\/shadow-size/);
+    assert.deepEqual(messages.slice(1).map(({ role }) => role), ['user', 'assistant', 'user']);
+    return { answer: 'Bu kez gölge küçülür.', source: 'light-and-shadows/shadow-size', quote: shadowQuote };
+  });
+  const reply = await chatReply({ question: 'Peki perdeye yaklaştırırsam?', previous: {
+    question: 'Cismi fenere yaklaştırırsam gölgeye ne olur?', answer: 'Gölge büyür.', source: shadow,
+  } }, localModel);
+  assert.equal(reply.kind, 'answer');
+  assert.equal(reply.source.lessonId, shadow.lessonId);
+  assert.equal(reply.source.id, shadow.id);
+  assert.deepEqual(await chatReply({ question: 'Merkür Güneş’e ne kadar uzak?' }, offline), { kind: 'insufficient' });
+});
+
+test('rejects a completion whose cited quote does not occur in the provided source', async (context) => {
+  stubModel(context, () => ({ answer: 'Gölge kaybolur.', source: 'light-and-shadows/shadow-size', quote: 'Gölge tamamen kaybolur.' }));
+  assert.equal((await chatReply({ question: 'Cismi perdeye yaklaştırırsam gölge ne olur?' }, localModel)).kind,
+    'invalid-generation');
+});
+
+test('validates generated questions and retains the selected wrong answer in the feedback prompt', async (context) => {
+  const question = { prompt: 'Kitap perdeye yaklaşırsa gölgesi nasıl değişir?', options: ['Büyür', 'Küçülür', 'Değişmez'],
+    answer: 1, reason: 'Perdeye yaklaştıkça gölge küçülür.', quote: shadowQuote };
+  let result = question;
+  stubModel(context, ({ messages }) => {
+    if (result === null) {
+      const input = JSON.parse(messages.at(-1).content);
+      assert.equal(input.chosen, 'Büyür');
+      assert.equal(input.expected, 'Küçülür');
+      return { answer: 'Perdeye yaklaştığında gölge daha küçük olur.', quote: shadowQuote };
+    }
+    return result;
+  });
+  const input = { topic: 'Gölgenin boyutu', source: shadow };
+  assert.equal((await generateTestQuestion(input, localModel)).question.answer, 1);
+  assert.equal((await generateTestQuestion({ ...input, previousQuestion: question.prompt }, localModel)).kind,
+    'invalid-generation');
+  result = { ...question, options: ['Büyür', 'büyür', 'Değişmez'] };
+  assert.equal((await generateTestQuestion(input, localModel)).kind, 'invalid-generation');
+  result = { ...question, options: ['Büyür', ' ', 'Değişmez'] };
+  assert.equal((await generateTestQuestion(input, localModel)).kind, 'invalid-generation');
+  result = null;
+  assert.equal((await explainTestAnswer({ source: shadow, question: question.prompt,
+    chosen: 'Büyür', expected: 'Küçülür' }, localModel)).kind, 'answer');
 });

@@ -1,11 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { askQuestion, getFeedback, lesson } from './assistant.mjs';
+import { askQuestion, getFeedback } from './assistant.mjs';
+import { chatReply, explainTestAnswer, generateTestQuestion } from './chat.mjs';
+import { getLesson, lessonCatalog } from './lessons.mjs';
 
 const host = '127.0.0.1';
 const port = readPort('EDUBRIDGE_PORT', 4173);
 const modelPort = readPort('EDUBRIDGE_MODEL_PORT', 8080);
-if (port === modelPort) throw new Error('Uygulama ve model farklı portlarda çalışmalı.');
+if (port === modelPort) throw new Error('The app and model must use different ports.');
 
 const origin = `http://${host}:${port}`;
 const assets = new Map([
@@ -14,11 +16,16 @@ const assets = new Map([
   ['/quiz.mjs', ['quiz.mjs', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
 ]);
+const chatRoutes = new Map([
+  ['/api/chat', chatReply],
+  ['/api/test-question', generateTestQuestion],
+  ['/api/test-feedback', explainTestAnswer],
+]);
 
 function readPort(name, fallback) {
   const value = Number(process.env[name] ?? fallback);
   if (!Number.isInteger(value) || value < 1 || value > 65_535) {
-    throw new Error(`${name} geçerli bir port numarası olmalı.`);
+    throw new Error(`${name} must be a valid port number.`);
   }
   return value;
 }
@@ -60,7 +67,13 @@ const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, origin);
     if (request.method === 'GET') {
-      if (url.pathname === '/api/lesson') return json(response, 200, lesson);
+      if (url.pathname === '/api/lessons') return json(response, 200, lessonCatalog);
+      if (url.pathname === '/api/lesson') {
+        const lesson = getLesson(url.searchParams.get('id') ?? undefined);
+        return lesson
+          ? json(response, 200, lesson)
+          : json(response, 404, { message: 'Ders paketi bulunamadı.' });
+      }
       const asset = assets.get(url.pathname);
       if (asset) {
         const [file, contentType] = asset;
@@ -70,13 +83,20 @@ const server = createServer(async (request, response) => {
       }
     }
 
-    if (request.method === 'POST' && ['/api/ask', '/api/feedback'].includes(url.pathname)) {
+    const chatAction = chatRoutes.get(url.pathname);
+    if (request.method === 'POST' && (chatAction || ['/api/ask', '/api/feedback'].includes(url.pathname))) {
       if (request.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
         return json(response, 415, { message: 'İstek JSON biçiminde olmalı.' });
       }
       const input = await readJson(request).catch(() => null);
       if (!input) return json(response, 400, { message: 'İstek okunamadı.' });
-      const model = { modelPort, signal: abort.signal };
+      if (chatAction) {
+        const result = await chatAction(input, { modelPort, signal: abort.signal });
+        return json(response, result.kind === 'invalid' ? 400 : 200, result);
+      }
+      const lesson = getLesson(input.lessonId);
+      if (!lesson) return json(response, 404, { message: 'Ders paketi bulunamadı.' });
+      const model = { modelPort, signal: abort.signal, lesson };
       if (url.pathname === '/api/ask') {
         const question = typeof input.question === 'string' ? input.question.trim() : '';
         if (question.length < 2 || question.length > 300) {
@@ -90,9 +110,9 @@ const server = createServer(async (request, response) => {
 
     return json(response, 404, { message: 'Bu sayfa bulunamadı.' });
   } catch {
-    return json(response, 503, { kind: 'unavailable', message: 'Yerel model yanıt veremedi. Ders notlarını okuyabilir ve alıştırmaları çözebilirsin.' });
+    return json(response, 503, { kind: 'unavailable', message: 'Yerel model yanıt veremedi. Ders notlarını açabilir veya tekrar deneyebilirsin.' });
   }
 });
 
 server.requestTimeout = 15_000;
-server.listen(port, host, () => console.log(`EduBridge hazır · ${origin}`));
+server.listen(port, host, () => console.log(`EduBridge is ready at ${origin}`));

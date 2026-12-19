@@ -1,0 +1,164 @@
+import { answerFractionComparison, findAnswerCards, requestModelJson } from './assistant.mjs';
+import { defaultLessonId, getLesson, lessonCatalog } from './lessons.mjs';
+
+const insufficient = { kind: 'insufficient' };
+const invalid = { kind: 'invalid', message: 'İstek okunamadı. Tekrar dene.' };
+const invalidGeneration = { kind: 'invalid-generation', message: 'Yerel model kullanılabilir bir yanıt hazırlayamadı. Tekrar dene.' };
+const text = { type: 'string' };
+const tutor = 'Türkçe konuşan bir ortaokul öğretmenisin. Kısa, anlaşılır ve verilen ders metnine bağlı kal.';
+const followUp = /^(peki|bunu|peki ya|böyle|bir örnek|başka (bir )?örnek|daha (basit|sade)|neden\??$)|anlatır mısın|ne demek/u;
+
+function boundedText(value, max) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  return trimmed.length >= 2 && trimmed.length <= max ? trimmed : '';
+}
+
+function normalize(value) {
+  return value.normalize('NFC').toLocaleLowerCase('tr').replace(/\s+/gu, ' ').trim();
+}
+
+function objectSchema(properties) {
+  return { type: 'object', properties, required: Object.keys(properties), additionalProperties: false };
+}
+
+function sourceFor(lesson, section) {
+  return { lessonId: lesson.id, id: section.id, title: section.title, subject: lesson.subject };
+}
+
+function findSource(reference) {
+  const lesson = typeof reference?.lessonId === 'string' && getLesson(reference.lessonId);
+  const section = lesson && lesson.sections.find(({ id }) => id === reference.id);
+  return section ? { lesson, section } : null;
+}
+
+function key({ lesson, section }) {
+  return `${lesson.id}/${section.id}`;
+}
+
+function rankSources(topic) {
+  const candidates = lessonCatalog.flatMap(({ id }) => {
+    const lesson = getLesson(id);
+    return findAnswerCards(lesson, topic).map(({ section, score }) => ({ lesson, section, score }));
+  });
+  const sources = new Map();
+  for (const candidate of candidates.sort((first, second) => second.score - first.score)) {
+    if (!sources.has(key(candidate))) sources.set(key(candidate), candidate);
+  }
+  return [...sources.values()].slice(0, 3);
+}
+
+function supportedQuote(quote, section) {
+  const excerpt = typeof quote === 'string' && normalize(quote);
+  return excerpt && excerpt.length >= 12 && normalize(section.text).includes(excerpt);
+}
+
+function sourceMaterial(sources) {
+  return JSON.stringify(sources.map((source) => ({ id: key(source), text: source.section.text })));
+}
+
+export async function chatReply(input, config) {
+  const question = boundedText(input.question, 300);
+  if (!question) return invalid;
+
+  const math = getLesson(defaultLessonId);
+  const comparison = answerFractionComparison(math, question);
+  if (comparison) {
+    return comparison.kind === 'answer'
+      ? { ...comparison, source: { ...comparison.source, lessonId: math.id, subject: math.subject } }
+      : comparison;
+  }
+
+  const previousQuestion = boundedText(input.previous?.question, 300);
+  const previousAnswer = boundedText(input.previous?.answer, 500);
+  const priorSource = previousQuestion && previousAnswer && findSource(input.previous.source);
+  const matched = rankSources(question);
+  const includesContext = priorSource && followUp.test(normalize(question)) &&
+    (!matched.length || matched[0].lesson.id === priorSource.lesson.id);
+  const sources = includesContext && !matched.some((source) => key(source) === key(priorSource))
+    ? [...matched.slice(0, 2), priorSource]
+    : matched;
+  if (!sources.length) return insufficient;
+
+  const messages = [{
+    role: 'system',
+    content: `${tutor} En çok üç kısa cümle yaz. answer alanına yanıtı, source alanına ders kaynağının kimliğini yaz. quote alanına cevabı destekleyen metni kaynaktan aynen kopyala. Kaynak soruyu karşılamıyorsa source alanına none, quote alanına boş metin yaz.\nDers kaynakları: ${sourceMaterial(sources)}`,
+  }];
+  if (includesContext) {
+    messages.push({ role: 'user', content: previousQuestion }, { role: 'assistant', content: previousAnswer });
+  }
+  messages.push({ role: 'user', content: question });
+  const result = await requestModelJson({
+    ...config,
+    messages,
+    schema: objectSchema({ answer: text, source: { enum: [...sources.map(key), 'none'] }, quote: text }),
+    maxTokens: 260,
+  });
+  if (result?.source === 'none') return insufficient;
+  const answer = boundedText(result?.answer, 500);
+  const selected = sources.find((source) => key(source) === result?.source);
+  if (!answer || !selected || !supportedQuote(result.quote, selected.section)) return invalidGeneration;
+  return { kind: 'answer', answer, source: sourceFor(selected.lesson, selected.section) };
+}
+
+const questionSchema = objectSchema({
+  prompt: text,
+  options: { type: 'array', items: text, minItems: 3, maxItems: 3 },
+  answer: { enum: [0, 1, 2] },
+  reason: text,
+  quote: text,
+});
+
+export async function generateTestQuestion(input, config) {
+  const topic = boundedText(input.topic, 300);
+  if (!topic) return invalid;
+  const previousQuestion = boundedText(input.previousQuestion, 240);
+  const source = input.source ? findSource(input.source) : rankSources(topic)[0];
+  if (!source) return insufficient;
+  const { lesson, section } = source;
+  const result = await requestModelJson({
+    ...config,
+    messages: [
+      {
+        role: 'system',
+        content: `${tutor} Bir çoktan seçmeli soru yaz. prompt alanı gerçek bir soru, options üç farklı kısa seçenek, answer doğru seçeneğin sıfırdan başlayan numarası, reason tek cümlelik gerekçe, quote doğru cevabı destekleyen ders notundan aynen alınan bir cümle olsun.\nDers notu: ${section.text}`,
+      },
+      { role: 'user', content: JSON.stringify({ topic, previousQuestion }) + '\nAynı soru tekrar yazılmasın.' },
+    ],
+    schema: questionSchema,
+    maxTokens: 340,
+    temperature: input.retry === true ? 0.25 : 0,
+  });
+  const prompt = boundedText(result?.prompt, 240);
+  const reason = boundedText(result?.reason, 280);
+  const options = Array.isArray(result?.options) ? result.options.map((option) => boundedText(option, 140)) : [];
+  const uniqueOptions = new Set(options.map((option) => normalize(option).replace(/[.!?…]+$/u, '')));
+  if (!prompt || !reason || [topic, previousQuestion].some((previous) => normalize(prompt) === normalize(previous)) ||
+      options.length !== 3 || options.some((option) => !option) || uniqueOptions.size !== 3 ||
+      ![0, 1, 2].includes(result.answer) || !supportedQuote(result.quote, section)) return invalidGeneration;
+
+  return { kind: 'question', question: { prompt, options, answer: result.answer, source: sourceFor(lesson, section) } };
+}
+
+export async function explainTestAnswer(input, config) {
+  const source = findSource(input.source);
+  const question = boundedText(input.question, 240);
+  const chosen = boundedText(input.chosen, 140);
+  const expected = boundedText(input.expected, 140);
+  if (!source || !question || !chosen || !expected || normalize(chosen) === normalize(expected)) return invalid;
+  const result = await requestModelJson({
+    ...config,
+    messages: [
+      {
+        role: 'system',
+        content: `${tutor} Öğrencinin seçiminin neden yanlış olduğunu açıkla. answer alanına iki kısa cümle, quote alanına açıklamayı destekleyen metni kaynaktan aynen kopyala.\nDers notu: ${source.section.text}`,
+      },
+      { role: 'user', content: JSON.stringify({ question, chosen, expected }) },
+    ],
+    schema: objectSchema({ answer: text, quote: text }),
+    maxTokens: 220,
+  });
+  const answer = boundedText(result?.answer, 500);
+  if (!answer || !supportedQuote(result.quote, source.section)) return invalidGeneration;
+  return { kind: 'answer', answer, source: sourceFor(source.lesson, source.section) };
+}

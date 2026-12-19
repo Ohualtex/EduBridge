@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "light-and-shadows",
+  "subject": "Fen bilimleri",
+  "title": "Işık ve gölge",
+  "language": "tr",
+  "exampleQuestion": "Gölge neden oluşur?",
+  "sections": [
+    {
+      "id": "shadow-formation",
+      "title": "Gölge nasıl oluşur?",
+      "text": "Işık saydam bir ortamda doğrusal yayılır. Işık geçirmeyen bir cisim ışığın önüne konduğunda, cismin arkasındaki bazı noktalara doğrudan ışık ulaşmaz. Bu bölgede gölge oluşur.",
+      "hints": ["Işık kaynağı, cisim ve perdeyi sırayla çiz. Işığın perdeye ulaşamadığı bölgeyi göster."],
+      "answers": [
+        {
+          "id": "why-shadows-form",
+          "question": "Gölge neden oluşur?",
+          "terms": ["gölge", "ışık ulaş", "ışığı engelle"],
+          "text": "Işık geçirmeyen bir cisim ışığı engeller. Cismin arkasında ışığın ulaşmadığı bölge gölge olur."
+        },
+        {
+          "id": "how-light-travels",
+          "question": "Işık nasıl yayılır?",
+          "terms": ["yayıl", "doğrusal", "ışık yolu"],
+          "text": "Işık aynı, saydam ortam içinde doğrusal yayılır."
+        }
+      ]
+    },
+    {
+      "id": "shadow-size",
+      "title": "Gölgenin boyutu",
+      "text": "Bir noktasal ışık kaynağı ve bir perde sabitken, opak cisim ışık kaynağına yaklaştırılırsa gölgesi büyür. Cisim perdeye yaklaştırılırsa gölgesi küçülür.",
+      "hints": ["Işık kaynağının uçlardan geçen ışınlarını çiz. Perde üzerindeki aralığın nasıl değiştiğine bak."],
+      "answers": [
+        {
+          "id": "shadow-near-light",
+          "question": "Cisim ışık kaynağına yaklaştırılırsa gölge nasıl değişir?",
+          "terms": ["büyü", "küçül", "boyut", "kaynağa yaklaş", "ışık kaynağı", "perdeye yaklaş", "fenere yaklaş", "lambaya yaklaş", "duvara yaklaş"],
+          "text": "Işık kaynağı ve perde sabitse cisim kaynağa yaklaştığında gölge büyür, perdeye yaklaştığında küçülür."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "where-shadow-forms",
+        "sourceId": "shadow-formation",
+        "prompt": "Işık geçirmeyen bir kutunun gölgesi nerede oluşur?",
+        "options": ["Işığın ulaşmadığı yerde", "Işık kaynağının içinde", "Kutunun ışık alan yüzünde"],
+        "answer": 0,
+        "hint": "Kutunun arkasında hangi noktaların ışık aldığını düşün."
+      },
+      {
+        "id": "larger-shadow",
+        "sourceId": "shadow-size",
+        "prompt": "Cisim sabit noktasal ışık kaynağına yaklaştırılırsa perdedeki gölge nasıl değişir?",
+        "options": ["Küçülür", "Büyür", "Değişmez"],
+        "answer": 1,
+        "hint": "Kaynağa yakın bir cismin kenarından geçen ışınları çiz."
+      },
+      {
+        "id": "light-direction",
+        "sourceId": "shadow-formation",
+        "prompt": "Işık aynı saydam ortamda hangi yolu izler?",
+        "options": ["Bir çember", "Bir zikzak", "Düz bir çizgi"],
+        "answer": 2,
+        "hint": "Işık demetini bir el fenerinin önünde düşün."
+      }
+    ]
+  }
+}

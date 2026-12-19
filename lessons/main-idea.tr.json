@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "main-idea",
+  "subject": "Türkçe",
+  "title": "Konu ve ana fikir",
+  "language": "tr",
+  "exampleQuestion": "Konu ile ana fikir arasındaki fark ne?",
+  "sections": [
+    {
+      "id": "topic-and-message",
+      "title": "Konu ve ana fikir arasındaki fark",
+      "text": "Konu, metinde ne anlatıldığıdır. Ana fikir, yazarın bu konu hakkında okura iletmek istediği temel düşüncedir. Konuyu birkaç sözcükle, ana fikri bir cümleyle ifade etmek çoğu zaman işe yarar.",
+      "hints": ["Önce metin neden söz ediyor diye sor. Sonra yazar bu konuda ne söylüyor diye düşün."],
+      "answers": [
+        {
+          "id": "what-is-topic",
+          "question": "Metnin konusu nedir?",
+          "terms": ["konu", "ne anlat", "neden söz"],
+          "text": "Metnin konusu, metnin üzerinde durduğu şeydir. Konuyu bulmak için “Metin neden söz ediyor?” diye sorabilirsin."
+        },
+        {
+          "id": "what-is-main-idea",
+          "question": "Ana fikir nedir ve konusu ile farkı ne?",
+          "terms": ["ana fikir", "ana düşünce", "temel düşünce", "mesaj", "fark"],
+          "text": "Konu metnin neden söz ettiğini, ana fikir ise yazarın bu konu hakkında okura ne söylemek istediğini gösterir."
+        }
+      ]
+    },
+    {
+      "id": "find-main-idea",
+      "title": "Ana fikri bulmak",
+      "text": "Metnin bütününü oku ve sık tekrarlanan düşünceleri belirle. Sonra metnin tümüne uyan bir cümle yaz. Bir ayrıntı yalnızca bir paragrafı açıklıyorsa ana fikir olma ihtimali düşüktür.",
+      "hints": ["Seçtiğin cümle metnin bütününe uyuyor mu, yoksa tek bir ayrıntıyı mı anlatıyor?"],
+      "answers": [
+        {
+          "id": "identify-main-idea",
+          "question": "Ana fikri nasıl bulabilirim?",
+          "terms": ["nasıl bul", "tekrar", "ayrıntı", "metnin bütün"],
+          "text": "Metnin tamamını oku, yinelenen düşünceleri bul ve metnin bütününe uyan tek bir cümle yaz."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "identify-topic",
+        "sourceId": "topic-and-message",
+        "prompt": "Bir metin ağaçların okul bahçesini serinletmesini anlatıyor. Metnin konusu hangisidir?",
+        "options": ["Okul bahçesindeki ağaçların etkisi", "Ağaç dikilmesi gerekir", "Bahçe duvarının rengi"],
+        "answer": 0,
+        "hint": "Metnin neden söz ettiğini söyleyen ifadeyi bul."
+      },
+      {
+        "id": "identify-message",
+        "sourceId": "topic-and-message",
+        "prompt": "Bir metin her gün az da olsa okumanın kelime dağarcığını geliştirdiğini savunuyor. Ana fikri hangisidir?",
+        "options": ["Kitap adları", "Düzenli okumak kelime dağarcığını geliştirir", "Metin iki paragraftır"],
+        "answer": 1,
+        "hint": "Yazarın iletmek istediği düşünceyi bir cümle olarak ara."
+      },
+      {
+        "id": "skip-detail",
+        "sourceId": "find-main-idea",
+        "prompt": "Ana fikir için en iyi aday hangi cümledir?",
+        "options": ["Yalnızca ilk örneği açıklayan cümle", "Metindeki en uzun cümle", "Metnin bütününe uyan temel düşünceyi anlatan cümle"],
+        "answer": 2,
+        "hint": "Aday cümleyi metnin sadece bir paragrafıyla değil, tamamıyla karşılaştır."
+      }
+    ]
+  }
+}
