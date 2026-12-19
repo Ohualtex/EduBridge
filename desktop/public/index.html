@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EduBridge | Kesirleri karşılaştırma</title>
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">EduBridge</a>
+      <span>Bu cihazda çalışır</span>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="eyebrow">Matematik</p>
+          <h1>Kesirleri<br> karşılaştırma</h1>
+          <p>Bir soruyla başla veya öğrendiklerini üç kısa alıştırmada dene.</p>
+        </div>
+        <div class="fraction-figure" role="img" aria-label="İki eşit çubuk dörder parçaya ayrılmış. İlk çubukta bir, ikincide üç parça dolu. Dörtte bir, dörtte üçten küçüktür.">
+          <div class="fraction-row"><span>1/4</span><div class="fraction-bar"><i></i><i></i><i></i><i></i></div></div>
+          <div class="fraction-row"><span>3/4</span><div class="fraction-bar"><i></i><i></i><i></i><i></i></div></div>
+          <strong>1/4 &lt; 3/4</strong>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <section class="panel" aria-labelledby="ask-heading">
+          <h2 id="ask-heading">Ders asistanına sor</h2>
+          <form id="question-form" aria-label="Ders sorusu">
+            <label for="question">Kesirlerle ilgili sorun</label>
+            <textarea id="question" name="question" rows="3" minlength="2" maxlength="300" required placeholder="Paydalar eşitse hangi kesir daha büyük olur?"></textarea>
+            <button id="ask-button" type="submit">Yanıt al</button>
+          </form>
+          <div id="answer" class="result" aria-live="polite" hidden></div>
+        </section>
+
+        <section class="panel" aria-labelledby="notes-heading">
+          <h2 id="notes-heading">Ders notları</h2>
+          <div id="notes" class="notes" aria-live="polite"></div>
+        </section>
+
+        <section class="panel quiz-panel" aria-labelledby="quiz-heading">
+          <div class="quiz-header">
+            <div>
+              <h2 id="quiz-heading">Alıştırma</h2>
+              <p id="progress" aria-live="polite">Bu cihazda henüz bir alıştırma tamamlanmadı.</p>
+            </div>
+            <button id="create-quiz" type="button" class="secondary">Yeni test oluştur</button>
+          </div>
+          <div id="quiz"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

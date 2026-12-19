@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light;
+  --ink: #152720;
+  --subtle: #52635a;
+  --paper: #f5f6f0;
+  --surface: #fffef9;
+  --line: #d6ddd3;
+  --forest: #1d513d;
+  --wash: #e4ecdf;
+  --warning: #6b401d;
+  --focus: #a84321;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.55;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.topbar, main { max-width: 1100px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 50px); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.brand { color: var(--forest); font-size: 1.15rem; font-weight: 800; text-decoration: none; letter-spacing: -.04em; }
+.topbar span, .eyebrow { color: var(--forest); font-size: .82rem; font-weight: 700; }
+main { padding-bottom: 48px; }
+.intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: center; padding-block: clamp(24px, 5vw, 54px); }
+.intro .eyebrow { margin: 0 0 6px; }
+.intro p:last-child { max-width: 36ch; color: var(--subtle); margin: 14px 0 0; }
+h1, h2, p { margin-top: 0; }
+h1 { font-family: Georgia, serif; font-size: clamp(2.5rem, 6.4vw, 4.5rem); line-height: .98; letter-spacing: -.055em; margin-bottom: 0; }
+h2 { font-size: 1.16rem; line-height: 1.3; margin-bottom: 12px; }
+.fraction-figure { display: grid; gap: 9px; padding: clamp(14px, 3vw, 28px); border-radius: 12px; background: var(--wash); }
+.fraction-row { display: grid; grid-template-columns: 2.4rem 1fr; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.fraction-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 24px; }
+.fraction-bar i { border: 1px solid #9aafa0; border-radius: 3px; }
+.fraction-row:first-child i:first-child, .fraction-row:nth-child(2) i:nth-child(-n+3) { background: var(--forest); border-color: var(--forest); }
+.fraction-figure strong { padding-left: 2.9rem; color: var(--forest); }
+.workspace { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: start; }
+.panel { padding: clamp(16px, 3vw, 25px); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.quiz-panel { grid-column: 1 / -1; }
+form { display: grid; justify-items: start; gap: 9px; }
+label { font-weight: 600; }
+textarea { width: 100%; resize: vertical; border: 1px solid #9aafa0; border-radius: 8px; padding: 10px; font: inherit; background: var(--surface); color: var(--ink); }
+button { min-height: 44px; padding: 8px 15px; border: 1px solid var(--forest); border-radius: 8px; background: var(--forest); color: white; font: inherit; font-weight: 650; cursor: pointer; }
+button:hover { background: #143f2e; }
+button:disabled { opacity: .65; cursor: default; }
+.secondary { background: transparent; color: var(--forest); }
+.secondary:hover { background: var(--wash); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.notes details { border-top: 1px solid var(--line); padding: 8px 0; }
+.notes summary { min-height: 32px; font-weight: 650; cursor: pointer; }
+.notes p { color: var(--subtle); margin: 5px 0 6px; }
+.result { border-inline-start: 3px solid var(--forest); margin-top: 16px; padding-left: 12px; overflow-wrap: anywhere; }
+.result p { margin-bottom: 7px; }
+.result a { color: var(--forest); font-weight: 650; }
+.quiz-header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: start; }
+.quiz-header h2, .quiz-header p { margin-bottom: 4px; }
+.quiz-header p { color: var(--subtle); }
+fieldset { border: 0; padding: 12px 0 0; margin: 8px 0 0; min-width: 0; }
+legend { padding: 0; font-size: 1.14rem; font-weight: 700; }
+.choices { display: flex; gap: 8px; margin-bottom: 9px; }
+.choice { min-width: 48px; font-size: 1.2rem; }
+.choice[aria-pressed="true"] { background: var(--forest); color: white; }
+.quiz-item { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.quiz-item p { margin-bottom: 6px; }
+.incorrect { color: var(--warning); }
+.hint { margin-top: 8px; }
+
+@media (max-width: 680px) {
+  .intro, .workspace { grid-template-columns: 1fr; gap: 12px; }
+  .intro br { display: none; }
+  .intro h1 { line-height: 1.02; }
+  .fraction-figure { max-width: 380px; }
+}
