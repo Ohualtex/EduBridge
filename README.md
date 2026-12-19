@@ -27,3 +27,14 @@ npm test
 ```
 
 Testler kaynak seçimini, kapsam dışı soruları ve kesir karşılaştırmalarını kontrol eder. Gerçek modelle ayrıca kaynaklı bir soru sorup yanlış bir alıştırma cevabı için ipucu isteyin.
+
+## Windows USB paketi
+
+İnternet ve Node.js kurulu olmayan bir Windows bilgisayarda USB bellekten çalışan paket. Windows'ta, Node.js 22 veya üzeri ile oluşturulur.
+
+```sh
+npm run usb:fetch
+npm run usb:build
+```
+
+`usb:fetch` llama.cpp b12005 (Windows CPU x64, 24,6 MB) ve Qwen3.5-0.8B Q4_0 (563 MB) dosyalarını bir kez `usb/.cache` klasörüne indirir ve SHA-256 özetlerini doğrular. `usb:build` uygulamayı, çalışan `node.exe` dosyasını, `llama-server` ve modeli `usb/dist/EduBridge-USB` klasöründe toplar. Bu klasörü USB belleğe kopyalayın. Hedef bilgisayarda `EduBridge-Baslat.bat` dosyası modeli ve uygulamayı başlatıp tarayıcıyı açar.
