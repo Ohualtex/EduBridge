@@ -126,7 +126,7 @@ export async function generateTestQuestion(input, config) {
       { role: 'user', content: JSON.stringify({ topic, previousQuestion }) + '\nAynı soru tekrar yazılmasın.' },
     ],
     schema: questionSchema,
-    maxTokens: 340,
+    maxTokens: 512,
     temperature: input.retry === true ? 0.25 : 0,
   });
   const prompt = boundedText(result?.prompt, 240);
