@@ -1,179 +1,534 @@
-import { createQuiz, formatFraction, gradeAnswer, relations } from './quiz.mjs';
+const byId = (id) => document.getElementById(id);
+const ui = {
+  workspace: byId('workspace'), sidebar: byId('sidebar'), openSidebar: byId('open-sidebar'),
+  chatList: byId('chat-list'), title: byId('screen-title'), startTest: byId('start-test'),
+  chat: byId('chat-view'), scroll: byId('chat-scroll'), transcript: byId('transcript'),
+  welcome: byId('welcome'), question: byId('question'), send: byId('send'), stop: byId('stop'),
+  test: byId('test-view'), topicForm: byId('topic-form'), topic: byId('topic'),
+  testContent: byId('test-content'), source: byId('source-panel'),
+  panelTitle: byId('panel-title'), sourceContent: byId('source-content'),
+};
+const storageKey = 'edubridge.conversations.v2';
+const narrow = matchMedia('(max-width: 720px)');
+const lessonCache = new Map();
+let catalog;
+let pending;
+let view = 'chat';
+let topicDraft = '';
+let panelVersion = 0;
+let panelTrigger;
+let chatScrollTop = 0;
 
-const form = document.querySelector('#question-form');
-const questionInput = document.querySelector('#question');
-const askButton = document.querySelector('#ask-button');
-const answerOutput = document.querySelector('#answer');
-const notes = document.querySelector('#notes');
-const quizOutput = document.querySelector('#quiz');
-const progressLabel = document.querySelector('#progress');
-const progressKey = 'edubridge.fraction-comparisons.v1';
-let progress = readProgress();
-
-function paragraph(text) {
-  const element = document.createElement('p');
-  element.textContent = text;
-  return element;
+function element(tag, label, className) {
+  const node = document.createElement(tag);
+  if (label) node.textContent = label;
+  if (className) node.className = className;
+  return node;
 }
 
-function readProgress() {
+function button(label, action, className = 'secondary') {
+  const node = element('button', label, className);
+  node.type = 'button';
+  node.addEventListener('click', () => void action(node));
+  return node;
+}
+
+function newConversation() {
+  return { id: crypto.randomUUID(), draft: '', turns: [], test: null };
+}
+
+function restore() {
   try {
-    const saved = JSON.parse(localStorage.getItem(progressKey));
-    if (Number.isSafeInteger(saved?.answered) && Number.isSafeInteger(saved?.correct) &&
-      saved.correct >= 0 && saved.answered >= saved.correct) return saved;
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (!Array.isArray(saved?.conversations)) return { conversations: [] };
+    const conversations = saved.conversations.filter((chat) =>
+      typeof chat?.id === 'string' && typeof chat.draft === 'string' && Array.isArray(chat.turns),
+    );
+    for (const chat of conversations) {
+      for (const turn of chat.turns) {
+        if (turn.reply?.kind === 'pending') turn.reply = { kind: 'stopped' };
+      }
+    }
+    return { conversations, activeId: saved.activeId };
   } catch {
-    // A device with storage disabled can still use the lesson.
+    return { conversations: [] };
   }
-  return { answered: 0, correct: 0 };
 }
 
-function showProgress() {
-  progressLabel.textContent = progress.answered === 0
-    ? 'Bu cihazda henüz bir soru yanıtlanmadı.'
-    : `Bu cihazda ${progress.answered} sorudan ${progress.correct} doğru.`;
-}
+const saved = restore();
+const conversations = saved.conversations.slice(0, 20);
+let active = conversations.find(({ id }) => id === saved.activeId) ?? conversations[0] ?? newConversation();
 
-function recordAnswer(correct) {
-  progress = { answered: progress.answered + 1, correct: progress.correct + Number(correct) };
+function persist() {
+  if (!conversations.includes(active) && (active.turns.length || active.draft || active.test)) {
+    conversations.unshift(active);
+    conversations.splice(20);
+  }
   try {
-    localStorage.setItem(progressKey, JSON.stringify(progress));
+    localStorage.setItem(storageKey, JSON.stringify({ activeId: active.id, conversations }));
   } catch {
-    // The current session remains usable without persisted progress.
+    // A device with storage disabled can still use the current session.
   }
-  showProgress();
 }
 
-async function post(path, value) {
+function getTitle(chat) {
+  return chat.turns[0]?.question ?? 'Yeni sohbet';
+}
+
+async function post(path, body, signal) {
   try {
     const response = await fetch(path, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(value),
+      body: JSON.stringify(body),
+      signal,
     });
     return await response.json();
   } catch {
-    return { message: 'Yerel uygulamaya ulaşılamadı. Sayfayı yeniden açıp tekrar dene.' };
+    return { kind: 'unavailable', message: 'Yerel uygulamaya ulaşılamadı. Tekrar dene.' };
   }
 }
 
-function sourceLink(source) {
-  const link = document.createElement('a');
-  link.href = `#note-${source.id}`;
-  link.textContent = `Ders notu · ${source.title}`;
-  link.addEventListener('click', () => {
-    const detail = document.getElementById(`note-${source.id}`);
-    if (detail) detail.open = true;
+async function request(kind, target, path, body) {
+  const operation = { kind, target, controller: new AbortController() };
+  pending = operation;
+  render();
+  const reply = await post(path, body, operation.controller.signal);
+  if (pending !== operation) return null;
+  pending = undefined;
+  return reply;
+}
+
+function cancelPending() {
+  if (!pending) return;
+  const operation = pending;
+  pending = undefined;
+  operation.controller.abort();
+  if (operation.kind === 'chat') operation.target.reply = { kind: 'stopped' };
+  persist();
+}
+
+function replyMessage(reply) {
+  if (reply?.kind === 'insufficient') return 'Yüklü ders notlarında bu soruya yanıt verecek bilgi bulamadım.';
+  if (reply?.kind === 'pending') return 'Yanıt hazırlanıyor…';
+  if (reply?.kind === 'stopped') return 'Yanıt durduruldu.';
+  return reply?.message ?? 'Yerel model yanıt veremedi. Tekrar dene.';
+}
+
+function showSidebar(open) {
+  ui.workspace.classList.toggle('sidebar-open', open);
+  ui.openSidebar.setAttribute('aria-expanded', String(open));
+  if (open && narrow.matches) byId('close-sidebar').focus();
+}
+
+function openConversation(chat) {
+  cancelPending();
+  closeSource(false);
+  active = chat;
+  topicDraft = '';
+  chatScrollTop = 0;
+  view = 'chat';
+  ui.question.value = active.draft;
+  showSidebar(false);
+  persist();
+  render({ follow: true });
+  ui.title.focus();
+}
+
+function showView(next) {
+  if (view === 'chat') chatScrollTop = ui.scroll.scrollTop;
+  view = next;
+  closeSource(false);
+  render();
+  if (next === 'chat') ui.scroll.scrollTop = chatScrollTop;
+  ui.title.focus();
+}
+
+function renderSidebar() {
+  ui.chatList.replaceChildren(...conversations.map((chat) => {
+    const entry = button(getTitle(chat), () => openConversation(chat), 'chat-link');
+    if (chat === active) entry.setAttribute('aria-current', 'true');
+    return entry;
+  }));
+}
+
+function sourceButton(source) {
+  return button([source.subject, source.title].filter(Boolean).join(' · '),
+    (trigger) => openSource(source, trigger), 'secondary citation');
+}
+
+function renderConversation(follow) {
+  ui.welcome.hidden = active.turns.length !== 0;
+  const turns = active.turns.map((turn, index) => {
+    const item = element('div', '', 'turn');
+    const user = element('p', turn.question, 'message student');
+    const reply = turn.reply;
+    const answer = element('div', '', 'message assistant');
+    answer.append(element('p', reply?.kind === 'answer' ? reply.answer : replyMessage(reply)));
+    const actions = element('div', '', 'actions');
+    if (reply?.kind === 'answer') {
+      actions.append(
+        sourceButton(reply.source),
+        button('Bu konudan test oluştur', () => startGeneratedTest(turn.question, reply.source), 'primary'),
+      );
+    } else if (reply?.kind !== 'pending' && reply?.kind !== 'insufficient' && index === active.turns.length - 1) {
+      actions.append(button('Tekrar dene', () => ask(turn)));
+    }
+    if (actions.childElementCount) answer.append(actions);
+    item.append(user, answer);
+    return item;
   });
-  return link;
+  ui.transcript.replaceChildren(...turns);
+  if (follow) ui.scroll.scrollTop = ui.scroll.scrollHeight;
 }
 
-function showModelResult(element, result) {
-  if (result.kind === 'answer') {
-    element.replaceChildren(paragraph(result.answer), sourceLink(result.source));
-  } else if (result.kind === 'insufficient') {
-    element.replaceChildren(paragraph('Bu ders paketinde soruyu yanıtlamak için yeterli bilgi yok.'));
-  } else {
-    element.replaceChildren(paragraph(result.message ?? 'Yerel model şu anda ipucu üretemedi.'));
-  }
-  element.hidden = false;
+function render({ follow = false } = {}) {
+  const showingChat = view === 'chat';
+  const generatingChat = pending?.kind === 'chat';
+  ui.title.textContent = showingChat ? getTitle(active) : view === 'result' ? 'Test sonucu' : 'Test';
+  document.title = 'EduBridge | ' + ui.title.textContent;
+  ui.chat.hidden = !showingChat;
+  ui.test.hidden = showingChat;
+  ui.startTest.hidden = !showingChat;
+  ui.startTest.textContent = active.test && active.test.answers.length < active.test.total ? 'Teste dön' : 'Test oluştur';
+  ui.send.hidden = generatingChat;
+  ui.stop.hidden = !generatingChat;
+  renderSidebar();
+  if (showingChat) renderConversation(follow || generatingChat);
+  else renderTest();
 }
 
-form.addEventListener('submit', async (event) => {
+async function ask(turn) {
+  if (pending) return;
+  const index = active.turns.indexOf(turn);
+  const previous = active.turns.slice(0, index).findLast((entry) => entry.reply?.kind === 'answer');
+  turn.reply = { kind: 'pending' };
+  persist();
+  const reply = await request('chat', turn, '/api/chat', {
+    question: turn.question,
+    previous: previous && { question: previous.question, answer: previous.reply.answer, source: previous.reply.source },
+  });
+  if (!reply) return;
+  turn.reply = reply;
+  persist();
+  render({ follow: true });
+}
+
+function submitQuestion(event) {
   event.preventDefault();
-  const question = questionInput.value.trim();
-  if (question.length < 2) {
-    answerOutput.replaceChildren(paragraph('En az iki karakterlik bir soru yaz.'));
-    answerOutput.hidden = false;
+  if (pending) return;
+  const question = ui.question.value.trim();
+  if (question.length < 2) return;
+  const turn = { question };
+  active.turns.push(turn);
+  if (active.turns.length > 24) active.turns.splice(1, 1);
+  active.draft = '';
+  ui.question.value = '';
+  void ask(turn);
+}
+
+function fetchLesson(id) {
+  if (!lessonCache.has(id)) {
+    lessonCache.set(id, fetch('/api/lesson?id=' + encodeURIComponent(id)).then((response) => {
+      if (!response.ok) throw new Error('Could not load lesson.');
+      return response.json();
+    }).catch((error) => {
+      lessonCache.delete(id);
+      throw error;
+    }));
+  }
+  return lessonCache.get(id);
+}
+
+function openPanel(title, trigger) {
+  if (view === 'chat' && ui.source.hidden && narrow.matches) chatScrollTop = ui.scroll.scrollTop;
+  panelTrigger = ui.source.contains(trigger) ? panelTrigger : trigger;
+  const version = ++panelVersion;
+  ui.source.hidden = false;
+  ui.panelTitle.textContent = title;
+  ui.sourceContent.replaceChildren(element('p', 'Açılıyor…', 'status'));
+  ui.panelTitle.focus();
+  return version;
+}
+
+function closeSource(restoreFocus = true) {
+  if (ui.source.hidden) return;
+  panelVersion++;
+  ui.source.hidden = true;
+  if (view === 'chat' && narrow.matches) ui.scroll.scrollTop = chatScrollTop;
+  if (restoreFocus) (panelTrigger?.isConnected ? panelTrigger : ui.title).focus();
+  panelTrigger = undefined;
+}
+
+async function openSource(source, trigger) {
+  const version = openPanel('Ders notu', trigger);
+  try {
+    const lesson = await fetchLesson(source.lessonId);
+    const section = lesson.sections.find(({ id }) => id === source.id);
+    if (!section) throw new Error('Source is unavailable.');
+    if (version !== panelVersion) return;
+    ui.sourceContent.replaceChildren(element('p', lesson.subject, 'eyebrow'),
+      element('h3', section.title), element('p', section.text));
+  } catch {
+    if (version === panelVersion) ui.sourceContent.replaceChildren(element('p', 'Kaynak açılamadı.'));
+  }
+}
+
+function readProgress(lessonId) {
+  try {
+    const savedProgress = JSON.parse(localStorage.getItem('edubridge.' + lessonId + '.v1'));
+    if (Number.isSafeInteger(savedProgress?.answered) && Number.isSafeInteger(savedProgress?.correct) &&
+        savedProgress.correct >= 0 && savedProgress.answered >= savedProgress.correct) return savedProgress;
+  } catch {
+    // Ignore unavailable or malformed progress.
+  }
+  return { answered: 0, correct: 0 };
+}
+
+function recordAnswer(lessonId, correct) {
+  const progress = readProgress(lessonId);
+  progress.answered++;
+  progress.correct += Number(correct);
+  try {
+    localStorage.setItem('edubridge.' + lessonId + '.v1', JSON.stringify(progress));
+  } catch {
+    // Keep the current test usable without stored progress.
+  }
+}
+
+async function openLibrary(trigger) {
+  showSidebar(false);
+  const version = openPanel('Ders notları', narrow.matches ? ui.openSidebar : trigger);
+  try {
+    if (!catalog) {
+      const response = await fetch('/api/lessons');
+      if (!response.ok) throw new Error('Could not load lesson catalog.');
+      catalog = await response.json();
+    }
+    if (version !== panelVersion) return;
+    ui.sourceContent.replaceChildren(...catalog.map((lesson) =>
+      button(lesson.subject + ' · ' + lesson.title, (entry) => openLesson(lesson, entry), 'secondary library-entry')));
+    if (!catalog.length) ui.sourceContent.append(element('p', 'Bu cihazda ders paketi yok.'));
+  } catch {
+    if (version === panelVersion) ui.sourceContent.replaceChildren(element('p', 'Ders listesi açılamadı.'));
+  }
+}
+
+async function openLesson(summary, trigger) {
+  const version = openPanel(summary.title, trigger);
+  try {
+    const lesson = await fetchLesson(summary.id);
+    if (version !== panelVersion) return;
+    const notes = lesson.sections.map((section) => {
+      const note = element('details', '', 'note');
+      note.append(element('summary', section.title), element('p', section.text));
+      return note;
+    });
+    const { answered, correct } = readProgress(lesson.id);
+    const progress = answered ? 'Bu cihazda ' + answered + ' sorudan ' + correct + ' doğru.' : 'Henüz puanlanan soru yok.';
+    ui.sourceContent.replaceChildren(button('Tüm dersler', (entry) => openLibrary(entry), 'quiet'),
+      element('p', progress, 'status'), ...notes);
+  } catch {
+    if (version === panelVersion) ui.sourceContent.replaceChildren(element('p', 'Ders paketi açılamadı.'));
+  }
+}
+
+function startGeneratedTest(topic, source) {
+  cancelPending();
+  active.test = { topic, source, total: 2, questions: [], answers: [], selection: null };
+  persist();
+  showView('test');
+  void nextGeneratedQuestion();
+}
+
+async function nextGeneratedQuestion() {
+  const test = active.test;
+  if (pending || test.questions.length > test.answers.length || test.questions.length >= test.total) return;
+  const retry = Boolean(test.error);
+  test.error = '';
+  const result = await request('test', test, '/api/test-question', {
+    source: test.source, topic: test.topic, previousQuestion: test.questions.at(-1)?.prompt, retry,
+  });
+  if (!result) return;
+  if (result.kind === 'question') {
+    test.questions.push(result.question);
+    test.source ??= result.question.source;
+  } else {
+    test.error = result.kind === 'insufficient'
+      ? 'Bu konu için yeterli ders kaynağı bulunamadı.'
+      : (result.message ?? 'Model test sorusu üretemedi.');
+  }
+  persist();
+  render();
+}
+
+function renderTest() {
+  const test = active.test;
+  ui.topicForm.hidden = view !== 'topic';
+  ui.testContent.replaceChildren();
+  if (view === 'topic') return;
+  if (view === 'result') {
+    renderResult(test);
     return;
   }
-  askButton.disabled = true;
-  answerOutput.replaceChildren(paragraph('Yerel model sorunu inceliyor…'));
-  answerOutput.hidden = false;
-  try {
-    showModelResult(answerOutput, await post('/api/ask', { question }));
-  } finally {
-    askButton.disabled = false;
-  }
-});
-
-async function renderNotes() {
-  try {
-    const response = await fetch('/api/lesson');
-    if (!response.ok) throw new Error('Ders notları açılamadı.');
-    const lesson = await response.json();
-    for (const [index, section] of lesson.sections.entries()) {
-      const detail = document.createElement('details');
-      const summary = document.createElement('summary');
-      detail.id = `note-${section.id}`;
-      detail.open = index === 0;
-      summary.textContent = section.title;
-      detail.append(summary, paragraph(section.text));
-      notes.append(detail);
+  const question = test.questions[test.answers.length];
+  if (!question) {
+    const gettingQuestion = pending?.kind === 'test';
+    const message = element('p', gettingQuestion ? 'Test sorusu hazırlanıyor…' : test.error || 'Sonraki soruyu oluştur.', 'status');
+    message.setAttribute('role', 'status');
+    ui.testContent.append(message, gettingQuestion
+      ? button('Durdur', () => { cancelPending(); render(); })
+      : button('Tekrar dene', nextGeneratedQuestion));
+    if (test.error) {
+      ui.testContent.append(button('Konuyu değiştir', () => {
+        showView('topic');
+        ui.topic.value = test.topic;
+        ui.topic.focus();
+      }, 'quiet'));
     }
-  } catch {
-    notes.replaceChildren(paragraph('Ders notlarını açmak için sayfayı yeniden yükle.'));
+    return;
   }
-}
+  const form = element('form', '', 'test-form');
+  const field = element('fieldset');
+  const legend = element('legend', question.prompt);
+  const choices = element('div', '', 'options');
+  const next = element('button', test.answers.length + 1 === test.total ? 'Sonucu gör' : 'Devam et');
+  next.type = 'submit';
+  next.disabled = test.selection === null;
 
-function renderQuestion(question, index) {
-  const item = document.createElement('div');
-  const field = document.createElement('fieldset');
-  const legend = document.createElement('legend');
-  const choices = document.createElement('div');
-  const feedback = document.createElement('div');
-  item.className = 'quiz-item';
-  choices.className = 'choices';
-  feedback.setAttribute('aria-live', 'polite');
-  legend.textContent = `${index + 1}. ${formatFraction(question.left)} ? ${formatFraction(question.right)}`;
-  field.append(legend, choices);
-  item.append(field, feedback);
-
-  const labels = { '<': 'Küçüktür', '=': 'Eşittir', '>': 'Büyüktür' };
-  for (const answer of relations) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'secondary choice';
-    button.textContent = answer;
-    button.setAttribute('aria-label', labels[answer]);
-    button.setAttribute('aria-pressed', 'false');
-    button.addEventListener('click', () => {
-      const attempt = { ...question, answer };
-      const result = gradeAnswer(attempt);
-      button.setAttribute('aria-pressed', 'true');
-      field.disabled = true;
-      recordAnswer(result.correct);
-      const comparison = `${formatFraction(question.left)} ${result.expected} ${formatFraction(question.right)}`;
-      const verdict = paragraph(result.correct ? `Doğru. ${comparison}` : `Doğru karşılaştırma ${comparison}.`);
-      verdict.tabIndex = -1;
-      feedback.replaceChildren(verdict, paragraph(result.hint));
-      verdict.focus({ preventScroll: true });
-      if (result.correct) return;
-      verdict.className = 'incorrect';
-      const hintButton = document.createElement('button');
-      const hint = document.createElement('div');
-      hintButton.type = 'button';
-      hintButton.className = 'secondary';
-      hintButton.textContent = 'Bu cevaba özel ipucu al';
-      hint.className = 'result hint';
-      hint.hidden = true;
-      hintButton.addEventListener('click', async () => {
-        hintButton.disabled = true;
-        hint.replaceChildren(paragraph('Yerel model bir ipucu hazırlıyor…'));
-        hint.hidden = false;
-        const modelResult = await post('/api/feedback', attempt);
-        showModelResult(hint, modelResult);
-        hintButton.disabled = modelResult.kind === 'answer';
-      });
-      feedback.append(hintButton, hint);
+  question.options.forEach((option, index) => {
+    const label = element('label', '', 'option');
+    const input = element('input');
+    input.type = 'radio';
+    input.name = 'test-option';
+    input.checked = index === test.selection;
+    input.addEventListener('change', () => {
+      test.selection = index;
+      next.disabled = false;
+      persist();
     });
-    choices.append(button);
-  }
-  return item;
+    label.append(input, element('span', option));
+    choices.append(label);
+  });
+  field.append(legend, choices);
+  form.append(element('p', 'Soru ' + (test.answers.length + 1) + ' / ' + test.total, 'eyebrow'), field, next);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (test.selection === null) return;
+    test.answers.push(test.selection);
+    recordAnswer(question.source.lessonId, test.selection === question.answer);
+    test.selection = null;
+    persist();
+    if (test.answers.length === test.total) showView('result');
+    else void nextGeneratedQuestion();
+  });
+  ui.testContent.append(form);
 }
 
-document.querySelector('#create-quiz').addEventListener('click', () => {
-  quizOutput.replaceChildren(...createQuiz().map(renderQuestion));
+async function explain(test, question, index) {
+  if (pending) return;
+  const reply = await request('feedback', question, '/api/test-feedback', {
+    question: question.prompt,
+    chosen: question.options[test.answers[index]],
+    expected: question.options[question.answer],
+    source: question.source,
+  });
+  if (!reply) return;
+  question.feedback = reply;
+  persist();
+  render();
+}
+
+function renderResult(test) {
+  const correct = test.answers.filter((selected, index) => selected === test.questions[index].answer).length;
+  const score = element('h2', test.total + ' soruda ' + correct + ' doğru', 'score');
+  ui.testContent.append(score);
+  test.questions.forEach((question, index) => {
+    const selected = test.answers[index];
+    if (selected === question.answer) return;
+    const card = element('article', '', 'review');
+    card.append(element('h3', question.prompt),
+      element('p', 'Senin cevabın: ' + question.options[selected]),
+      element('p', 'Doğru cevap: ' + question.options[question.answer]));
+    if (question.feedback) {
+      const message = question.feedback.kind === 'answer' ? question.feedback.answer : replyMessage(question.feedback);
+      const feedback = element('p', message, 'feedback');
+      feedback.setAttribute('role', 'status');
+      card.append(feedback);
+    }
+    const actions = element('div', '', 'actions');
+    if (question.feedback?.kind !== 'answer') {
+      const label = pending?.target === question ? 'Açıklama hazırlanıyor…' :
+        question.feedback ? 'Tekrar dene' : 'Yanlışımı açıkla';
+      const explainButton = button(label, () => explain(test, question, index), 'primary');
+      explainButton.disabled = Boolean(pending);
+      actions.append(explainButton);
+    }
+    actions.append(sourceButton(question.source));
+    card.append(actions);
+    ui.testContent.append(card);
+  });
+}
+
+byId('new-chat').addEventListener('click', () => openConversation(newConversation()));
+ui.openSidebar.addEventListener('click', () => showSidebar(true));
+byId('close-sidebar').addEventListener('click', () => {
+  showSidebar(false);
+  ui.openSidebar.focus();
+});
+byId('close-source').addEventListener('click', () => closeSource());
+byId('library-button').addEventListener('click', (event) => void openLibrary(event.currentTarget));
+byId('example').addEventListener('click', () => {
+  ui.question.value = 'Gölge neden büyür?';
+  active.draft = ui.question.value;
+  persist();
+  ui.question.focus();
+});
+byId('question-form').addEventListener('submit', submitQuestion);
+ui.question.addEventListener('input', () => {
+  active.draft = ui.question.value;
+  persist();
+});
+ui.question.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  if (!pending && ui.question.value.trim().length >= 2) ui.question.form.requestSubmit();
+});
+ui.stop.addEventListener('click', () => {
+  cancelPending();
+  render();
+  ui.question.focus();
+});
+ui.startTest.addEventListener('click', () => {
+  cancelPending();
+  if (active.test && active.test.answers.length < active.test.total) {
+    showView('test');
+    return;
+  }
+  showView('topic');
+  ui.topic.value = topicDraft;
+  ui.topic.focus();
+});
+byId('back-to-chat').addEventListener('click', () => {
+  cancelPending();
+  showView('chat');
+});
+ui.topicForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const topic = ui.topic.value.trim();
+  if (topic.length < 2) return;
+  topicDraft = '';
+  startGeneratedTest(topic);
+});
+ui.topic.addEventListener('input', () => { topicDraft = ui.topic.value; });
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  if (!ui.source.hidden) closeSource();
+  else if (narrow.matches && ui.workspace.classList.contains('sidebar-open')) {
+    showSidebar(false);
+    ui.openSidebar.focus();
+  }
 });
 
-showProgress();
-void renderNotes();
+ui.question.value = active.draft;
+render({ follow: true });
