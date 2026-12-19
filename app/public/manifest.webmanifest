@@ -1,0 +1,10 @@
+{
+  "name": "Herkes İçin Ders",
+  "short_name": "Herkes İçin Ders",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "lang": "tr",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
