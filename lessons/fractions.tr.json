@@ -1,0 +1,36 @@
+{
+  "title": "Kesirleri karşılaştırma",
+  "language": "tr",
+  "sections": [
+    {
+      "id": "same-denominator",
+      "title": "Eşit paydalar",
+      "terms": ["payda", "paydalar", "eşit payda", "aynı payda", "pay", "büyük", "karşılaştır"],
+      "text": "Payda, bir bütünün kaç eşit parçaya ayrıldığını gösterir. Pay, bu parçalardan kaçının alındığını söyler. Paydalar eşitse parçalar aynı büyüklüktedir. O zaman payı büyük olan kesir daha büyüktür. Örneğin 5/8, 3/8'den büyüktür.",
+      "hints": [
+        "İki özdeş çubuk çiz. Aynı sayıda parçaya böl ve kesirlerdeki pay kadar parçayı boya.",
+        "Önce iki kesrin alttaki sayılarına bak. Sayılar aynıysa üstteki sayıların neyi gösterdiğini düşün."
+      ]
+    },
+    {
+      "id": "same-numerator",
+      "title": "Eşit paylar",
+      "terms": ["eşit pay", "aynı pay", "paylar", "küçük payda", "parça", "karşılaştır"],
+      "text": "Aynı büyüklükteki bütünler için paylar eşitse, paydası küçük olan kesir daha büyüktür. Çünkü bütün daha az eşit parçaya ayrıldığında her parça daha büyük olur. Örneğin 2/5, 2/7'den büyüktür.",
+      "hints": [
+        "Aynı büyüklükte iki bütün çiz ve her birini kendi paydası kadar eşit parçaya böl.",
+        "Her kesirden aynı sayıda parça alıyorsun. Bir parçanın daha büyük olduğu bütünü bul."
+      ]
+    },
+    {
+      "id": "equivalent-fractions",
+      "title": "Denk kesirler ve ortak payda",
+      "terms": ["denk", "ortak payda", "farklı payda", "genişlet", "sadeleştir", "kesir", "eşitle", "karşılaştır"],
+      "text": "Bir kesrin payını ve paydasını aynı sıfırdan farklı doğal sayıyla çarpmak kesrin değerini değiştirmez. Örneğin 2/3 = 4/6. İki kesir farklı paydalıysa ortak paydalı denk kesirler yaz. Örneğin 2/3 = 8/12 ve 3/4 = 9/12 olduğundan 2/3 < 3/4.",
+      "hints": [
+        "Paydaların ortak bir katını bul. Her kesrin payını da paydasıyla aynı sayıyla çarpmayı unutma.",
+        "İki kesri aynı paydada tekrar yaz. Yeni paylar eşitse iki kesir aynı miktarı gösterir."
+      ]
+    }
+  ]
+}
