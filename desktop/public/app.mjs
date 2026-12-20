@@ -1,6 +1,6 @@
 const byId = (id) => document.getElementById(id);
 const ui = {
-  workspace: byId('workspace'), sidebar: byId('sidebar'), openSidebar: byId('open-sidebar'),
+  workspace: byId('workspace'), sidebar: byId('sidebar'), sidebarResizer: byId('sidebar-resizer'), openSidebar: byId('open-sidebar'),
   toggleChats: byId('toggle-chats'), chatList: byId('chat-list'), title: byId('screen-title'), startTest: byId('start-test'),
   chat: byId('chat-view'), scroll: byId('chat-scroll'), transcript: byId('transcript'),
   welcome: byId('welcome'), starterList: byId('starter-list'), composerHints: byId('composer-hints'),
@@ -647,6 +647,56 @@ ui.toggleChats.addEventListener('click', () => {
   chatsCollapsed = !chatsCollapsed;
   ui.toggleChats.setAttribute('aria-expanded', String(!chatsCollapsed));
   renderSidebar();
+});
+
+const sidebarWidthKey = 'edubridge.sidebarWidth.v1';
+
+function setSidebarWidth(px, save = true) {
+  const maxAllowed = Math.min(440, Math.max(220, Math.floor(window.innerWidth * 0.45)));
+  const clamped = Math.round(Math.min(maxAllowed, Math.max(160, px)));
+  ui.workspace.style.setProperty('--sidebar-width', `${clamped}px`);
+  ui.sidebarResizer.setAttribute('aria-valuenow', String(clamped));
+  if (save) {
+    try { localStorage.setItem(sidebarWidthKey, String(clamped)); } catch {}
+  }
+}
+
+try {
+  const savedWidth = Number(localStorage.getItem(sidebarWidthKey));
+  if (Number.isFinite(savedWidth) && savedWidth >= 160) setSidebarWidth(savedWidth, false);
+} catch {}
+
+ui.sidebarResizer.addEventListener('pointerdown', (event) => {
+  if (narrow.matches) return;
+  event.preventDefault();
+  ui.sidebarResizer.setPointerCapture(event.pointerId);
+  ui.workspace.classList.add('is-resizing');
+  const startX = event.clientX;
+  const startWidth = ui.sidebar.getBoundingClientRect().width;
+  const onMove = (moveEvent) => setSidebarWidth(startWidth + (moveEvent.clientX - startX), false);
+  const onEnd = () => {
+    ui.workspace.classList.remove('is-resizing');
+    ui.sidebarResizer.removeEventListener('pointermove', onMove);
+    ui.sidebarResizer.removeEventListener('pointerup', onEnd);
+    ui.sidebarResizer.removeEventListener('pointercancel', onEnd);
+    setSidebarWidth(ui.sidebar.getBoundingClientRect().width, true);
+  };
+  ui.sidebarResizer.addEventListener('pointermove', onMove);
+  ui.sidebarResizer.addEventListener('pointerup', onEnd);
+  ui.sidebarResizer.addEventListener('pointercancel', onEnd);
+});
+
+ui.sidebarResizer.addEventListener('dblclick', () => {
+  ui.workspace.style.removeProperty('--sidebar-width');
+  ui.sidebarResizer.removeAttribute('aria-valuenow');
+  try { localStorage.removeItem(sidebarWidthKey); } catch {}
+});
+
+ui.sidebarResizer.addEventListener('keydown', (event) => {
+  if (narrow.matches || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+  event.preventDefault();
+  const delta = event.key === 'ArrowRight' ? 16 : -16;
+  setSidebarWidth(ui.sidebar.getBoundingClientRect().width + delta, true);
 });
 byId('close-source').addEventListener('click', () => closeSource());
 byId('library-button').addEventListener('click', (event) => void openLibrary(event.currentTarget));

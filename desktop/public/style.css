@@ -52,15 +52,18 @@ button.secondary:hover, button.quiet:hover { background: var(--wash); }
 }
 
 .shell {
+  --sidebar-width: clamp(190px, 21vw, 300px);
   display: grid;
-  grid-template-columns: minmax(180px, 20vw) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   height: 100dvh;
   min-height: 340px;
 }
+.shell.is-resizing { user-select: none; cursor: col-resize; }
 .shell:has(.source-panel:not([hidden])) {
-  grid-template-columns: minmax(180px, 20vw) minmax(0, 1fr) minmax(210px, 28vw);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) minmax(210px, 28vw);
 }
 .sidebar {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -68,6 +71,29 @@ button.secondary:hover, button.quiet:hover { background: var(--wash); }
   background: var(--sidebar);
   border-inline-end: 1px solid var(--line);
 }
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-end: -4px;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 10;
+}
+.sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background .15s ease;
+}
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+.shell.is-resizing .sidebar-resizer::after { background: var(--forest); }
 .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { font-size: 1.55rem; font-weight: 790; letter-spacing: -.045em; }
 #new-chat { margin-top: 20px; text-align: start; }
@@ -382,6 +408,7 @@ legend { padding: 0; font-size: 1.2rem; font-weight: 680; }
 }
 @media (max-width: 720px) {
   .shell, .shell:has(.source-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .sidebar-resizer { display: none; }
   .mobile-only { display: inline-block; }
   .sidebar { display: none; }
   .sidebar-open .sidebar { display: flex; }
