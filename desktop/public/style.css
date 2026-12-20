@@ -385,23 +385,6 @@ button.library-button svg {
   overflow-wrap: anywhere;
 }
 
-.offline {
-  color: var(--muted);
-  font-size: .88rem;
-  white-space: nowrap;
-}
-
-.offline::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-inline-end: 6px;
-  border-radius: 50%;
-  background: var(--forest);
-  vertical-align: .12em;
-}
-
 .screen {
   flex: 1;
   min-height: 0;
@@ -894,12 +877,8 @@ legend {
     margin-top: 3px;
   }
 
-  .topbar .offline {
-    margin-inline-start: auto;
-    order: 1;
-  }
-
   #open-sidebar {
+    margin-inline-start: auto;
     order: 2;
     min-width: 44px;
   }
