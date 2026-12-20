@@ -1,7 +1,7 @@
 const byId = (id) => document.getElementById(id);
 const ui = {
   workspace: byId('workspace'), sidebar: byId('sidebar'), openSidebar: byId('open-sidebar'),
-  chatList: byId('chat-list'), title: byId('screen-title'), startTest: byId('start-test'),
+  toggleChats: byId('toggle-chats'), chatList: byId('chat-list'), title: byId('screen-title'), startTest: byId('start-test'),
   chat: byId('chat-view'), scroll: byId('chat-scroll'), transcript: byId('transcript'),
   welcome: byId('welcome'), starterList: byId('starter-list'), composerHints: byId('composer-hints'),
   question: byId('question'), send: byId('send'), stop: byId('stop'),
@@ -36,7 +36,7 @@ function button(label, action, className = 'secondary') {
 }
 
 function newConversation() {
-  return { id: crypto.randomUUID(), draft: '', turns: [], test: null };
+  return { id: crypto.randomUUID(), draft: '', turns: [], test: null, pinned: false };
 }
 
 function restore() {
@@ -47,6 +47,7 @@ function restore() {
       typeof chat?.id === 'string' && typeof chat.draft === 'string' && Array.isArray(chat.turns),
     );
     for (const chat of conversations) {
+      chat.pinned = Boolean(chat.pinned);
       for (const turn of chat.turns) {
         if (turn.reply?.kind === 'pending') turn.reply = { kind: 'stopped' };
       }
@@ -118,9 +119,44 @@ function replyMessage(reply) {
 }
 
 function showSidebar(open) {
-  ui.workspace.classList.toggle('sidebar-open', open);
-  ui.openSidebar.setAttribute('aria-expanded', String(open));
-  if (open && narrow.matches) byId('close-sidebar').focus();
+  if (narrow.matches) {
+    ui.workspace.classList.toggle('sidebar-open', open);
+    ui.openSidebar.setAttribute('aria-expanded', String(open));
+    if (open) byId('close-sidebar').focus();
+  } else {
+    ui.workspace.classList.toggle('sidebar-collapsed', !open);
+    ui.openSidebar.setAttribute('aria-expanded', String(open));
+  }
+}
+
+function svgIcon(paths, filled = false) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', '15');
+  svg.setAttribute('height', '15');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', filled ? 'currentColor' : 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of paths) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+const pinPaths = ['M12 17v5', 'M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'];
+const trashPaths = ['M3 6h18', 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6', 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2', 'M10 11v6', 'M14 11v6'];
+
+function togglePinConversation(chat) {
+  chat.pinned = !chat.pinned;
+  openMenuChatId = null;
+  persist();
+  renderSidebar();
 }
 
 function openConversation(chat) {
@@ -168,12 +204,22 @@ function deleteConversation(chat) {
 }
 
 function renderSidebar() {
-  ui.chatList.replaceChildren(...conversations.map((chat) => {
+  const ordered = [
+    ...conversations.filter((chat) => chat.pinned),
+    ...conversations.filter((chat) => !chat.pinned),
+  ];
+  ui.chatList.replaceChildren(...ordered.map((chat) => {
     const row = element('div', '', chat === active ? 'chat-item is-active' : 'chat-item');
-    const entry = button(getTitle(chat), () => {
+    const entry = button('', () => {
       openMenuChatId = null;
       openConversation(chat);
     }, 'chat-link');
+    if (chat.pinned) {
+      const pinMark = svgIcon(pinPaths, true);
+      pinMark.classList.add('pin-badge');
+      entry.append(pinMark);
+    }
+    entry.append(element('span', getTitle(chat), 'chat-title'));
     if (chat === active) entry.setAttribute('aria-current', 'true');
     const menuBtn = element('button', '⋯', 'quiet chat-menu-toggle');
     menuBtn.type = 'button';
@@ -189,14 +235,23 @@ function renderSidebar() {
     if (openMenuChatId === chat.id) {
       const menu = element('div', '', 'chat-menu');
       menu.setAttribute('role', 'menu');
-      const del = element('button', 'Sohbeti sil', 'quiet chat-delete');
+      const pinBtn = element('button', '', 'quiet chat-menu-item');
+      pinBtn.type = 'button';
+      pinBtn.setAttribute('role', 'menuitem');
+      pinBtn.append(svgIcon(pinPaths, chat.pinned), element('span', chat.pinned ? 'Sabitlemeyi kaldır' : 'Sabitle'));
+      pinBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        togglePinConversation(chat);
+      });
+      const del = element('button', '', 'quiet chat-menu-item chat-delete');
       del.type = 'button';
       del.setAttribute('role', 'menuitem');
+      del.append(svgIcon(trashPaths), element('span', 'Sohbeti sil'));
       del.addEventListener('click', (event) => {
         event.stopPropagation();
         deleteConversation(chat);
       });
-      menu.append(del);
+      menu.append(pinBtn, del);
       row.append(menu);
     }
     return row;
@@ -591,6 +646,12 @@ ui.openSidebar.addEventListener('click', () => showSidebar(true));
 byId('close-sidebar').addEventListener('click', () => {
   showSidebar(false);
   ui.openSidebar.focus();
+});
+ui.toggleChats.addEventListener('click', () => {
+  const expanded = ui.toggleChats.getAttribute('aria-expanded') === 'true';
+  ui.toggleChats.setAttribute('aria-expanded', String(!expanded));
+  ui.chatList.hidden = expanded;
+  ui.toggleChats.querySelector('.chevron').textContent = expanded ? '▸' : '▾';
 });
 byId('close-source').addEventListener('click', () => closeSource());
 byId('library-button').addEventListener('click', (event) => void openLibrary(event.currentTarget));
