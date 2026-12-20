@@ -943,9 +943,22 @@ ui.toggleChats.addEventListener('click', () => {
 
 const sidebarWidthKey = 'edubridge.sidebarWidth.v1';
 
+function defaultSidebarWidth() {
+  return Math.round(Math.min(300, Math.max(190, window.innerWidth * 0.21)));
+}
+
 function setSidebarWidth(px, save = true) {
   const maxAllowed = Math.min(440, Math.max(220, Math.floor(window.innerWidth * 0.45)));
-  const clamped = Math.round(Math.min(maxAllowed, Math.max(160, px)));
+  const minAllowed = Math.min(maxAllowed, defaultSidebarWidth());
+  const clamped = Math.round(Math.min(maxAllowed, Math.max(minAllowed, px)));
+  ui.sidebarResizer.setAttribute('aria-valuemin', String(minAllowed));
+  ui.sidebarResizer.setAttribute('aria-valuemax', String(maxAllowed));
+  if (save && clamped <= minAllowed) {
+    ui.workspace.style.removeProperty('--sidebar-width');
+    ui.sidebarResizer.setAttribute('aria-valuenow', String(minAllowed));
+    try { localStorage.removeItem(sidebarWidthKey); } catch {}
+    return;
+  }
   ui.workspace.style.setProperty('--sidebar-width', `${clamped}px`);
   ui.sidebarResizer.setAttribute('aria-valuenow', String(clamped));
   if (save) {
@@ -955,7 +968,7 @@ function setSidebarWidth(px, save = true) {
 
 try {
   const savedWidth = Number(localStorage.getItem(sidebarWidthKey));
-  if (Number.isFinite(savedWidth) && savedWidth >= 160) setSidebarWidth(savedWidth, false);
+  if (Number.isFinite(savedWidth) && savedWidth > 0) setSidebarWidth(savedWidth, false);
 } catch {}
 
 ui.sidebarResizer.addEventListener('pointerdown', (event) => {
