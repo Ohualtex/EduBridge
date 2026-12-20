@@ -3,10 +3,10 @@ const ui = {
   workspace: byId('workspace'), sidebar: byId('sidebar'), openSidebar: byId('open-sidebar'),
   chatList: byId('chat-list'), title: byId('screen-title'), startTest: byId('start-test'),
   chat: byId('chat-view'), scroll: byId('chat-scroll'), transcript: byId('transcript'),
-  welcome: byId('welcome'), starterList: byId('starter-list'),
+  welcome: byId('welcome'), starterList: byId('starter-list'), composerHints: byId('composer-hints'),
   question: byId('question'), send: byId('send'), stop: byId('stop'),
-  test: byId('test-view'), topicForm: byId('topic-form'), topic: byId('topic'),
-  testContent: byId('test-content'), source: byId('source-panel'),
+  test: byId('test-view'), testTitle: byId('test-title'), topicForm: byId('topic-form'), topic: byId('topic'),
+  topicChips: byId('topic-chips'), testContent: byId('test-content'), source: byId('source-panel'),
   panelTitle: byId('panel-title'), sourceContent: byId('source-content'),
 };
 const storageKey = 'edubridge.conversations.v2';
@@ -137,12 +137,16 @@ function openConversation(chat) {
 }
 
 function showView(next) {
-  if (view === 'chat') chatScrollTop = ui.scroll.scrollTop;
+  if (view === 'chat' && next !== 'chat') chatScrollTop = ui.scroll.scrollTop;
   view = next;
-  closeSource(false);
+  if (next !== 'chat') closeSource(false);
   render();
-  if (next === 'chat') ui.scroll.scrollTop = chatScrollTop;
-  ui.title.focus();
+  if (next === 'chat') {
+    ui.scroll.scrollTop = chatScrollTop;
+    ui.question.focus();
+  } else {
+    ui.testTitle.focus();
+  }
 }
 
 function renderSidebar() {
@@ -169,10 +173,7 @@ function renderConversation(follow) {
     const actions = element('div', '', 'actions');
     if (reply?.kind === 'answer') {
       if (reply.source) {
-        actions.append(
-          sourceButton(reply.source),
-          button('Bu konudan test oluştur', () => startGeneratedTest(turn.question, reply.source), 'primary'),
-        );
+        actions.append(sourceButton(reply.source));
       } else {
         actions.append(element('span', 'Genel yanıt', 'general-note'));
       }
@@ -187,20 +188,42 @@ function renderConversation(follow) {
   if (follow) ui.scroll.scrollTop = ui.scroll.scrollHeight;
 }
 
+function renderComposerHints() {
+  const hasOngoingTest = active.test && active.test.answers.length < active.test.total;
+  const latestGrounded = active.turns.findLast((turn) => turn.reply?.kind === 'answer' && turn.reply.source);
+  const hasAnyAnswer = active.turns.some((turn) => turn.reply?.kind === 'answer');
+  ui.composerHints.replaceChildren();
+  if (hasOngoingTest) {
+    ui.composerHints.append(button('↳ Teste dön', () => showView('test'), 'secondary hint-chip'));
+  } else if (latestGrounded) {
+    const label = '↳ Bu konudan test oluştur · ' + latestGrounded.reply.source.title;
+    ui.composerHints.append(button(label, () => startGeneratedTest(latestGrounded.question, latestGrounded.reply.source), 'secondary hint-chip'));
+  } else if (hasAnyAnswer) {
+    ui.composerHints.append(button('↳ Konu seçerek test oluştur', () => {
+      showView('topic');
+      ui.topic.value = topicDraft;
+      ui.topic.focus();
+    }, 'secondary hint-chip'));
+  }
+  ui.composerHints.hidden = !ui.composerHints.childElementCount;
+}
+
 function render({ follow = false } = {}) {
   const showingChat = view === 'chat';
   const generatingChat = pending?.kind === 'chat';
-  ui.title.textContent = showingChat ? getTitle(active) : view === 'result' ? 'Test sonucu' : 'Test';
-  document.title = 'EduBridge | ' + ui.title.textContent;
-  ui.chat.hidden = !showingChat;
+  ui.title.textContent = getTitle(active);
+  ui.testTitle.textContent = view === 'result' ? 'Test sonucu' : 'Test';
+  document.title = 'EduBridge | ' + (showingChat ? ui.title.textContent : ui.testTitle.textContent);
+  ui.chat.hidden = false;
   ui.test.hidden = showingChat;
-  ui.startTest.hidden = !showingChat;
+  ui.startTest.hidden = false;
   ui.startTest.textContent = active.test && active.test.answers.length < active.test.total ? 'Teste dön' : 'Test oluştur';
   ui.send.hidden = generatingChat;
   ui.stop.hidden = !generatingChat;
   renderSidebar();
-  if (showingChat) renderConversation(follow || generatingChat);
-  else renderTest();
+  renderConversation(follow || generatingChat);
+  renderComposerHints();
+  if (!showingChat) renderTest();
 }
 
 async function ask(turn) {
@@ -266,6 +289,7 @@ function closeSource(restoreFocus = true) {
 }
 
 async function openSource(source, trigger) {
+  if (view !== 'chat') showView('chat');
   const version = openPanel('Ders notu', trigger);
   try {
     const lesson = await fetchLesson(source.lessonId);
@@ -371,7 +395,16 @@ function renderTest() {
   const test = active.test;
   ui.topicForm.hidden = view !== 'topic';
   ui.testContent.replaceChildren();
-  if (view === 'topic') return;
+  if (view === 'topic') {
+    if (catalog?.length) {
+      ui.topicChips.replaceChildren(...catalog.map((lesson) =>
+        button(lesson.title, () => {
+          topicDraft = '';
+          startGeneratedTest(lesson.title, { lessonId: lesson.id });
+        }, 'secondary topic-chip')));
+    }
+    return;
+  }
   if (view === 'result') {
     renderResult(test);
     return;
@@ -541,6 +574,11 @@ byId('back-to-chat').addEventListener('click', () => {
   cancelPending();
   showView('chat');
 });
+ui.test.addEventListener('click', (event) => {
+  if (event.target !== ui.test) return;
+  cancelPending();
+  showView('chat');
+});
 ui.topicForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const topic = ui.topic.value.trim();
@@ -551,7 +589,10 @@ ui.topicForm.addEventListener('submit', (event) => {
 ui.topic.addEventListener('input', () => { topicDraft = ui.topic.value; });
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
-  if (!ui.source.hidden) closeSource();
+  if (view !== 'chat') {
+    cancelPending();
+    showView('chat');
+  } else if (!ui.source.hidden) closeSource();
   else if (narrow.matches && ui.workspace.classList.contains('sidebar-open')) {
     showSidebar(false);
     ui.openSidebar.focus();

@@ -158,6 +158,25 @@ button.starter:hover { background: var(--wash); border-color: var(--forest); }
 .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 10px; }
 .actions button { text-align: start; }
 button.citation { font-size: .9rem; }
+.composer-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(100%, 810px);
+  margin-inline: auto;
+  padding: 6px clamp(14px, 3vw, 36px) 2px;
+}
+button.hint-chip {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--deep);
+  background: var(--wash);
+  border-color: var(--line);
+  border-radius: 999px;
+}
+button.hint-chip:hover { background: var(--white); border-color: var(--forest); }
 .composer {
   display: flex;
   align-items: end;
@@ -199,9 +218,39 @@ button.library-entry { background: var(--white); text-align: start; }
 .note summary { cursor: pointer; font-weight: 650; }
 .note p { margin-top: 8px; }
 
-.task-view { overflow: auto; width: min(100%, 720px); margin-inline: auto; padding: 18px clamp(14px, 4vw, 40px) 30px; }
-button.back { padding-inline: 7px; margin-bottom: 12px; }
+.test-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 28px);
+  background: rgba(20, 48, 42, .28);
+  backdrop-filter: blur(2px);
+}
+.test-card {
+  width: min(100%, 620px);
+  max-height: min(86dvh, 720px);
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(16, 57, 46, .18);
+  padding: clamp(16px, 3vw, 26px);
+}
+.test-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.test-card-header h2 { font-size: 1.2rem; }
 .topic-form, .test-form { display: grid; gap: 14px; }
+.topic-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+button.topic-chip { min-height: 36px; padding: 6px 11px; font-size: .88rem; background: var(--white); }
 .topic-form label { font-weight: 650; }
 .topic-form button, .test-form button { justify-self: start; }
 .eyebrow, .status { color: var(--muted); }

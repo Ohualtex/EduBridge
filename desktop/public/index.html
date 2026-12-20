@@ -39,6 +39,7 @@
             </div>
             <div id="transcript" class="transcript" role="log" aria-label="Mesajlar"></div>
           </div>
+          <div id="composer-hints" class="composer-hints" hidden></div>
           <form id="question-form" class="composer">
             <label for="question" class="visually-hidden">Ders sorusu</label>
             <textarea id="question" rows="1" minlength="2" maxlength="300" placeholder="Sorunu yaz…" required></textarea>
@@ -47,14 +48,20 @@
           </form>
         </section>
 
-        <section id="test-view" class="screen task-view" aria-label="Test" hidden>
-          <button type="button" class="quiet back" id="back-to-chat">Sohbete dön</button>
-          <form id="topic-form" class="topic-form" hidden>
-            <label for="topic">Hangi konuyla ilgili test istiyorsun?</label>
-            <input id="topic" type="text" minlength="2" maxlength="300" required>
-            <button type="submit">Test oluştur</button>
-          </form>
-          <div id="test-content"></div>
+        <section id="test-view" class="test-overlay" role="dialog" aria-modal="true" aria-labelledby="test-title" hidden>
+          <div class="test-card">
+            <div class="test-card-header">
+              <h2 id="test-title" tabindex="-1">Test</h2>
+              <button type="button" class="quiet" id="back-to-chat">Kapat</button>
+            </div>
+            <form id="topic-form" class="topic-form" hidden>
+              <label for="topic">Hangi konuyla ilgili test istiyorsun?</label>
+              <input id="topic" type="text" minlength="2" maxlength="300" required>
+              <div id="topic-chips" class="topic-chips"></div>
+              <button type="submit">Test oluştur</button>
+            </form>
+            <div id="test-content"></div>
+          </div>
         </section>
       </main>
 
