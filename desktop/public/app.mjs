@@ -155,6 +155,14 @@ function togglePinConversation(chat) {
   renderSidebar();
 }
 
+function resizeQuestionInput() {
+  ui.question.style.height = 'auto';
+  const maxHeight = Math.round(parseFloat(getComputedStyle(ui.question).maxHeight) || 176);
+  const nextHeight = Math.min(ui.question.scrollHeight, maxHeight);
+  ui.question.style.height = `${nextHeight}px`;
+  ui.question.style.overflowY = ui.question.scrollHeight > maxHeight ? 'auto' : 'hidden';
+}
+
 function openConversation(chat) {
   cancelPending();
   closeSource(false);
@@ -163,6 +171,7 @@ function openConversation(chat) {
   chatScrollTop = 0;
   view = 'chat';
   ui.question.value = active.draft;
+  resizeQuestionInput();
   showSidebar(false);
   persist();
   render({ follow: true });
@@ -194,6 +203,7 @@ function deleteConversation(chat) {
     chatScrollTop = 0;
     view = 'chat';
     ui.question.value = active.draft;
+    resizeQuestionInput();
   }
   persist();
   render({ follow: true });
@@ -349,6 +359,7 @@ function submitQuestion(event) {
   if (active.turns.length > 24) active.turns.splice(1, 1);
   active.draft = '';
   ui.question.value = '';
+  resizeQuestionInput();
   void ask(turn);
 }
 
@@ -732,6 +743,7 @@ void loadStarters();
 byId('question-form').addEventListener('submit', submitQuestion);
 ui.question.addEventListener('input', () => {
   active.draft = ui.question.value;
+  resizeQuestionInput();
   persist();
 });
 ui.question.addEventListener('keydown', (event) => {
@@ -793,4 +805,5 @@ document.addEventListener('keydown', (event) => {
 });
 
 ui.question.value = active.draft;
+resizeQuestionInput();
 render({ follow: true });

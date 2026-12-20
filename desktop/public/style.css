@@ -301,7 +301,13 @@ input[type="text"], textarea {
   color: var(--ink);
   background: var(--white);
 }
-textarea { flex: 1; resize: vertical; max-height: 9rem; }
+textarea {
+  flex: 1;
+  resize: none;
+  max-height: 11rem;
+  overflow-y: hidden;
+  line-height: 1.45;
+}
 textarea::placeholder { color: var(--muted); }
 button.icon-action {
   display: inline-flex;
