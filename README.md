@@ -4,7 +4,17 @@ EduBridge, düzenli internet erişimi olmayan 5, 6, 7 ve 8. sınıf öğrenciler
 
 Uygulama sayısal kesir karşılaştırmalarını doğrudan hesaplar. Yerel model, eşleşen ders metinlerini ve önceki sohbet bağlamını kullanarak kaynaklı yanıt verir; yüklü ünitelerle eşleşmeyen selamlaşma ve genel sorularda da ortaokul öğretmeni olarak kısa yanıt üretir. Testlerde uygulama soru yapısını ve kaynak alıntısını denetler, ardından puanı ve yanlış açıklamasını gösterir. Sohbetler yerel olarak saklanabilir, sabitlenebilir veya silinebilir. Modelin eğitim içeriği doğruluğu cihaz testlerinde ayrıca değerlendirilir.
 
-## Masaüstünde çalıştırma
+## Windows x64 USB paketi
+
+Taşınabilir paket 24 ders ünitesini, Node.js’i, llama.cpp CPU çalıştırıcısını, Visual C++ çalışma zamanı dosyalarını ve 2B v4 GGUF modelini yaklaşık 1,43 GB’lık bir klasörde toplar. [Paket hazırlama yönergesi](windows/README.md)
+
+1. `dist/EduBridge-Windows-x64` klasörünü bütünüyle USB’ye kopyalayın.
+2. Hedef Windows bilgisayara klasörü kopyalayın ve `EduBridge.cmd` dosyasını açın.
+3. Tarayıcı otomatik açılmazsa `http://127.0.0.1:4173` adresine gidin. Yerel model yüklenirken dersleri açabilirsiniz.
+
+Paketin dosya bütünlüğü ve başlatıcı akışı macOS’ta doğrulandı. Temiz Windows x64 cihazda ağ kapalıyken ilk açılış ve model akışı doğrulaması bekliyor. [Windows doğrulama adımları](windows/README.md#temiz-windows-bilgisayarda-doğrulama)
+
+## Masaüstünde geliştirici kurulumu
 
 Node.js 22 veya üzeri, uygun bir `llama-server` çalıştırılabilir dosyası ve bir GGUF modeli gerekir. Ders içerikleri ve arayüz depoyla gelir. Çalışma sırasında dış bağlantı veya API anahtarı gerekmez.
 
@@ -21,10 +31,6 @@ npm start
 ```
 
 Tarayıcıda `http://127.0.0.1:4173` adresini açın. Uygulama ve model portlarını `EDUBRIDGE_PORT` ve `EDUBRIDGE_MODEL_PORT` ile değiştirebilirsiniz. Model kapalıyken ders notları ve sayısal kesir karşılaştırmaları açılır. Sohbet, notlar, taslak ve test ilerlemesi yerel tarayıcı profilinde saklanır.
-
-## Windows USB paketi
-
-Windows x64 için taşınabilir paket, Node.js, yerel CPU model çalıştırıcısı, GGUF ve 24 dersi aynı klasöre koyar. Klasörü USB’den bilgisayara kopyalayıp `EduBridge.cmd` dosyasını açın. [Paket hazırlama ve doğrulama yönergesi](windows/README.md)
 
 ## Android'de derleme ve çalıştırma
 
@@ -100,6 +106,10 @@ EduBridge/
 │   ├── lessons.mjs                           # Ders yükleyici, kesir çözücü ve soru eşleştirme
 │   └── server.mjs                            # Yerel HTTP sunucusu
 ├── lessons/                                  # 5–8. sınıf Matematik, Fen Bilimleri, Türkçe (24 JSON)
+├── windows/                                  # Windows x64 taşınabilir USB paketi
+│   ├── build_package.py                     # Sabit girdileri denetler ve dağıtım klasörünü hazırlar
+│   ├── EduBridge.cmd                        # Çift tıklamayla açılan başlatıcı
+│   └── launch.mjs                           # Yerel uygulama ve model süreçlerini yönetir
 ├── package.json
 └── README.md
 ```
