@@ -209,19 +209,12 @@ button.library-button {
   align-items: center;
   gap: 8px;
   width: 100%;
-  margin-top: 10px;
-  padding: 9px 12px;
-  color: var(--ink);
-  background: rgba(255, 254, 251, .75);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  margin-top: 9px;
+  border-top-color: var(--line);
+  border-radius: 0;
   text-align: start;
 }
-button.library-button:hover {
-  background: var(--white);
-  border-color: var(--forest);
-  color: var(--forest);
-}
+button.library-button svg { flex-shrink: 0; }
 #chat-list[hidden] + button.library-button { margin-top: auto; }
 .mobile-only { display: none; }
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
