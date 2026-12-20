@@ -43,6 +43,12 @@
           <strong class="brand mobile-only">EduBridge</strong>
           <button type="button" class="quiet mobile-only" id="open-sidebar" aria-label="Sohbetler" aria-controls="sidebar" aria-expanded="false">⋯</button>
           <h1 id="screen-title" tabindex="-1">Yeni sohbet</h1>
+          <button type="button" class="quiet close-notes-button" id="close-notes" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+            <span>Sohbete dön</span>
+          </button>
         </header>
 
         <section id="chat-view" class="screen chat-view" aria-label="Ders sohbeti">
@@ -72,6 +78,72 @@
               </svg>
             </button>
           </form>
+        </section>
+
+        <section id="notes-view" class="screen notes-view" aria-label="Ders notları" hidden>
+          <div id="notes-scroll" class="notes-scroll">
+            <div class="notes-shell">
+              <section class="notes-block" aria-labelledby="my-notes-heading">
+                <div class="notes-section-header">
+                  <div>
+                    <h2 id="my-notes-heading">Notlarım</h2>
+                    <p class="notes-subtitle" id="my-notes-count"></p>
+                  </div>
+                  <button type="button" id="new-note-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 5v14"/>
+                      <path d="M5 12h14"/>
+                    </svg>
+                    <span>Yeni not</span>
+                  </button>
+                </div>
+
+                <div id="note-filters" class="note-filters" role="group" aria-label="Derse göre filtrele" hidden></div>
+                <div id="note-undo" class="note-undo" role="status" hidden></div>
+
+                <form id="note-form" class="note-editor" hidden>
+                  <div class="note-editor-header">
+                    <h3 id="note-form-title">Yeni not ekle</h3>
+                  </div>
+                  <div class="note-editor-fields">
+                    <label class="note-field">
+                      <span>Ders</span>
+                      <select id="note-subject">
+                        <option value="Matematik">Matematik</option>
+                        <option value="Fen bilimleri">Fen bilimleri</option>
+                        <option value="Türkçe">Türkçe</option>
+                        <option value="Genel">Genel</option>
+                      </select>
+                    </label>
+                    <label class="note-field note-field-title">
+                      <span>Başlık</span>
+                      <input id="note-title" type="text" minlength="1" maxlength="120" placeholder="Ör. Kesirlerde payda eşitleme" required>
+                    </label>
+                  </div>
+                  <label class="note-field">
+                    <span>Not içeriği</span>
+                    <textarea id="note-body" rows="4" minlength="1" maxlength="5000" placeholder="Önemli kuralları, örnekleri veya özetini yaz…" required></textarea>
+                  </label>
+                  <div class="note-editor-actions">
+                    <button type="submit" id="save-note-button">Kaydet</button>
+                    <button type="button" class="quiet" id="cancel-note-button">İptal</button>
+                  </div>
+                </form>
+
+                <div id="student-notes-list" class="student-notes-list"></div>
+              </section>
+
+              <section class="notes-block notes-resources" aria-labelledby="resources-heading">
+                <div class="notes-section-header">
+                  <div>
+                    <h2 id="resources-heading">Ders kaynakları</h2>
+                    <p class="notes-subtitle" id="resources-subtitle">Yüklü ders ünitelerini inceleyebilir ve kendi notlarını ekleyebilirsin.</p>
+                  </div>
+                </div>
+                <div id="notes-library-content" class="notes-library-content"></div>
+              </section>
+            </div>
+          </div>
         </section>
 
         <section id="test-view" class="test-overlay" role="dialog" aria-modal="true" aria-labelledby="test-title" hidden>
