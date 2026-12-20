@@ -22,6 +22,10 @@ npm start
 
 Tarayıcıda `http://127.0.0.1:4173` adresini açın. Uygulama ve model portlarını `EDUBRIDGE_PORT` ve `EDUBRIDGE_MODEL_PORT` ile değiştirebilirsiniz. Model kapalıyken ders notları ve sayısal kesir karşılaştırmaları açılır. Sohbet, notlar, taslak ve test ilerlemesi yerel tarayıcı profilinde saklanır.
 
+## Windows USB paketi
+
+Windows x64 için taşınabilir paket, Node.js, yerel CPU model çalıştırıcısı, GGUF ve 24 dersi aynı klasöre koyar. Klasörü USB’den bilgisayara kopyalayıp `EduBridge.cmd` dosyasını açın. [Paket hazırlama ve doğrulama yönergesi](windows/README.md)
+
 ## Android'de derleme ve çalıştırma
 
 `android/` dizini `arm64-v8a` cihazlar için yerel `llama-server`, loopback HTTP sunucusu (`127.0.0.1`) ve WebView kabuğu içerir (`minSdk 26`).
