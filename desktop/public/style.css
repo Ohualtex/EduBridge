@@ -10,7 +10,16 @@
   --forest: #0b604d;
   --deep: #084b3d;
   --focus: #a34e24;
-  font: 16px/1.55 system-ui, sans-serif;
+  --math: #0b604d;
+  --math-soft: #e6f2ec;
+  --science: #1d5f72;
+  --science-soft: #e6f2f6;
+  --turkish: #9a4923;
+  --turkish-soft: #faede6;
+  --shadow-xs: 0 1px 2px rgba(20, 48, 42, .05);
+  --shadow-sm: 0 4px 12px rgba(20, 48, 42, .07);
+  --shadow-md: 0 12px 30px rgba(16, 57, 46, .12);
+  font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -74,16 +83,21 @@ textarea {
 button {
   min-height: 44px;
   border: 1px solid var(--forest);
-  border-radius: 10px;
+  border-radius: 11px;
   padding: 8px 14px;
   color: white;
   background: var(--forest);
   font-weight: 650;
   cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
 }
 
 button:hover {
   background: var(--deep);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 button:disabled {
@@ -144,8 +158,8 @@ button.quiet:hover {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: clamp(12px, 2vw, 24px);
-  background: var(--sidebar);
+  padding: clamp(12px, 2vw, 22px);
+  background: linear-gradient(180deg, #e7f1e7 0%, #dfece0 100%);
   border-inline-end: 1px solid var(--line);
 }
 
@@ -194,8 +208,9 @@ button.quiet:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 18px;
   text-align: start;
+  box-shadow: var(--shadow-xs);
 }
 
 #new-chat svg {
@@ -235,20 +250,23 @@ button.section-toggle {
   align-items: center;
   gap: 2px;
   margin-bottom: 6px;
-  background: rgba(255, 254, 251, .75);
+  background: rgba(255, 254, 251, .82);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 11px;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 
 .chat-item:hover {
   background: var(--white);
   border-color: var(--forest);
+  box-shadow: var(--shadow-xs);
 }
 
 .chat-item.is-active,
 .chat-item.is-active:hover {
-  background: var(--forest);
+  background: linear-gradient(135deg, var(--forest), var(--deep));
   border-color: var(--forest);
+  box-shadow: var(--shadow-sm);
 }
 
 button.chat-link {
@@ -343,9 +361,10 @@ button.library-button {
   align-items: center;
   gap: 8px;
   width: 100%;
-  margin-top: 9px;
-  border-top-color: var(--line);
-  border-radius: 0;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  border-radius: 10px;
   text-align: start;
 }
 
@@ -354,9 +373,10 @@ button.library-button svg {
 }
 
 button.library-button.is-active {
-  background: var(--wash);
+  background: var(--white);
   color: var(--forest);
   font-weight: 700;
+  box-shadow: var(--shadow-xs);
 }
 
 #chat-list[hidden]+button.library-button {
@@ -379,7 +399,9 @@ button.library-button.is-active {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  min-height: 72px;
+  min-height: 68px;
+  background: rgba(251, 250, 245, .92);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
   padding: 10px clamp(14px, 3vw, 36px);
 }
@@ -606,11 +628,24 @@ button.hint-chip:hover {
 }
 
 .composer {
+  padding: 8px clamp(14px, 3vw, 36px) max(14px, env(safe-area-inset-bottom));
+}
+
+.composer-box {
   display: flex;
   align-items: end;
   gap: 8px;
-  border-top: 1px solid var(--line);
-  padding: 12px clamp(14px, 3vw, 36px) max(12px, env(safe-area-inset-bottom));
+  padding: 6px 6px 6px 12px;
+  border: 1px solid #b5c7bc;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.composer-box:focus-within {
+  border-color: var(--forest);
+  box-shadow: 0 6px 18px rgba(11, 96, 77, .12);
 }
 
 input[type="text"],
@@ -619,7 +654,7 @@ textarea {
   min-height: 44px;
   padding: 9px 12px;
   border: 1px solid #93a69b;
-  border-radius: 9px;
+  border-radius: 10px;
   color: var(--ink);
   background: var(--white);
 }
@@ -632,6 +667,18 @@ textarea {
   line-height: 1.45;
 }
 
+.composer-box textarea {
+  min-height: 40px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.composer-box textarea:focus-visible {
+  outline: none;
+}
+
 textarea::placeholder {
   color: var(--muted);
 }
@@ -640,8 +687,10 @@ button.icon-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  padding: 8px 12px;
+  min-width: 44px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 11px;
   flex-shrink: 0;
 }
 
