@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "net-force-motion",
+  "subject": "Fen bilimleri",
+  "title": "Bileşke kuvvet ve hareket",
+  "language": "tr",
+  "exampleQuestion": "Sağa 9 N, sola 5 N kuvvet uygulanırsa bileşke nedir?",
+  "sections": [
+    {
+      "id": "resultant-force",
+      "title": "Aynı ve zıt yönlü kuvvetler",
+      "text": "Aynı doğrultudaki aynı yönlü kuvvetlerin bileşkesi büyüklüklerinin toplamıdır. Aynı doğrultudaki zıt yönlü kuvvetlerin bileşkesi büyüklüklerinin farkıdır ve büyük kuvvetin yönündedir. Kuvvetler eşitse bileşke sıfırdır ve cisim dengelenmiş kuvvetler etkisindedir.",
+      "hints": ["Kuvvetlerin aynı yönde mi yoksa zıt yönde mi etki ettiğini belirle."],
+      "answers": [
+        {
+          "id": "opposite-forces",
+          "question": "Zıt yönlü kuvvetlerin bileşkesi nasıl bulunur?",
+          "terms": ["bileşke", "kuvvet", "newton", "zıt yön", "dengelenmiş"],
+          "text": "Zıt yönlü kuvvetlerin büyüklükleri birbirinden çıkarılır; bileşkenin yönü büyük kuvvetle aynı olur."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "east-west-force",
+        "sourceId": "resultant-force",
+        "prompt": "Bir arabayı biri doğuya 12 N, diğeri batıya 7 N ile çekiyor. Bileşke kuvvet nedir?",
+        "options": ["Batıya 5 N", "Doğuya 19 N", "Doğuya 5 N"],
+        "answer": 2,
+        "hint": "Zıt yönlü oldukları için çıkar ve büyük olan doğu yönünü al."
+      }
+    ]
+  }
+}

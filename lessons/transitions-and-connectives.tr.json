@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "transitions-and-connectives",
+  "subject": "Türkçe",
+  "title": "Geçiş ve bağlantı ifadeleri",
+  "language": "tr",
+  "exampleQuestion": "“Proje hazırdı ancak sunum dosyası açılmadı.” cümlesinde “ancak” ne yapıyor?",
+  "sections": [
+    {
+      "id": "contrast-and-summary",
+      "title": "Karşıtlık ve özetleme ifadeleri",
+      "text": "“Ancak”, “fakat” ve “oysa” gibi sözcükler önceki düşünceyle karşıtlık oluşturan bir düşünceye geçiş sağlar. “Kısacası” ve “özetle” gibi ifadeler ise anlatılanları toparlayıp sonuca bağlar.",
+      "hints": ["İki cümle arasında karşıtlık mı yoksa özetleme ilişkisi mi kurulduğuna bak."],
+      "answers": [
+        {
+          "id": "transition-roles",
+          "question": "Geçiş ve bağlantı ifadeleri cümlede ne işe yarar?",
+          "terms": ["ancak", "fakat", "oysa", "kısacası", "bağlantı", "geçiş"],
+          "text": "Geçiş ifadeleri düşünceler arasında karşıtlık, açıklama veya özetleme bağı kurarak anlatımı düzenler."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "contrast-word",
+        "sourceId": "contrast-and-summary",
+        "prompt": "“Yol uzundu, ___ hava yürümeye uygundu.” cümlesinde karşıtlık kurmak için boşluğa hangi sözcük gelmelidir?",
+        "options": ["ancak", "örneğin", "bu nedenle"],
+        "answer": 0,
+        "hint": "Olumsuz bir durumdan olumlu bir duruma geçerken kullanılan sözcüğü seç."
+      }
+    ]
+  }
+}

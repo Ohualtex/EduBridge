@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "linear-equations",
+  "subject": "Matematik",
+  "title": "Denklemler ve doğru orantı",
+  "language": "tr",
+  "exampleQuestion": "3 kalem 36 TL ise aynı kalemlerden 5 tanesi kaç TL olur?",
+  "sections": [
+    {
+      "id": "first-degree-equations",
+      "title": "Birinci dereceden denklemler",
+      "text": "Eşitliğin her iki tarafına aynı sayı eklenir veya çıkarılırsa eşitlik bozulmaz. Bilinmeyeni yalnız bırakmak için eşitliğin her iki tarafına aynı ters işlem uygulanır.",
+      "hints": ["Bilinmeyenin yanındaki sayıyı ters işlemle eşitliğin diğer tarafına geçir."],
+      "answers": [
+        {
+          "id": "solve-equation",
+          "question": "Birinci dereceden denklem nasıl çözülür?",
+          "terms": ["denklem", "bilinmeyen", "eşitlik", "ters işlem"],
+          "text": "Eşitliğin iki yanına aynı işlemleri uygulayarak bilinmeyeni yalnız bırakabilirsin."
+        }
+      ]
+    },
+    {
+      "id": "direct-proportion",
+      "title": "Doğru orantı",
+      "text": "Doğru orantılı iki çokluktan biri artarken diğeri de aynı oranda artar. Doğru orantılı çoklukların birbirine oranı her zaman sabittir.",
+      "hints": ["Önce tek bir birime karşılık gelen miktarı bul, sonra istenen sayıyla çarp."],
+      "answers": [
+        {
+          "id": "proportion-rule",
+          "question": "Doğru orantı nedir?",
+          "terms": ["doğru orantı", "orantı", "sabit", "kat"],
+          "text": "İki çokluğun aynı oranda artıp azalmasına ve oranlarının sabit kalmasına doğru orantı denir."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "car-distance",
+        "sourceId": "direct-proportion",
+        "prompt": "Sabit hızla 2 saatte 140 km giden bir araç aynı hızla 5 saatte kaç km yol alır?",
+        "options": ["280 km", "350 km", "420 km"],
+        "answer": 1,
+        "hint": "Araç 1 saatte 70 km yol alıyor."
+      }
+    ]
+  }
+}

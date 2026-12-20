@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "solar-system-planets",
+  "subject": "Fen bilimleri",
+  "title": "Güneş sistemi, gezegenler ve Ay",
+  "language": "tr",
+  "exampleQuestion": "Gezegen ile doğal uydu arasındaki fark nedir?",
+  "sections": [
+    {
+      "id": "planets-and-moon",
+      "title": "Yıldız, gezegen ve uydu",
+      "text": "Güneş ısı ve ışık yayan orta büyüklükte bir yıldızdır. Gezegenler bir yıldızın çevresinde dolanır; Dünya, Güneş çevresinde dolanan bir gezegendir. Ay ise Dünya’nın çevresinde dolanan doğal uydudur.",
+      "hints": ["Cismin doğrudan Güneş’in mi yoksa bir gezegenin mi çevresinde dolandığına bak."],
+      "answers": [
+        {
+          "id": "planet-vs-satellite",
+          "question": "Dünya, Güneş ve Ay nasıl sınıflandırılır?",
+          "terms": ["gezegen", "uydu", "yıldız", "güneş sistemi", "dünya", "ay"],
+          "text": "Güneş bir yıldız, Güneş çevresinde dolanan Dünya bir gezegen, Dünya çevresinde dolanan Ay ise doğal uydudur."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "orbits-earth",
+        "sourceId": "planets-and-moon",
+        "prompt": "Aşağıdaki gök cisimlerinden hangisi doğrudan Dünya’nın çevresinde dolanır?",
+        "options": ["Güneş", "Ay", "Mars"],
+        "answer": 1,
+        "hint": "Dünya’nın tek doğal uydusunu seç."
+      }
+    ]
+  }
+}

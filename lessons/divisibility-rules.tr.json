@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "divisibility-rules",
+  "subject": "Matematik",
+  "title": "Bölünebilme kuralları",
+  "language": "tr",
+  "exampleQuestion": "417 sayısı 3 ve 9 ile kalansız bölünür mü?",
+  "sections": [
+    {
+      "id": "rules-2-3-5-9-10",
+      "title": "2, 3, 5, 9 ve 10 ile bölünebilme",
+      "text": "Çift doğal sayılar 2 ile, birler basamağı 0 veya 5 olan sayılar 5 ile, birler basamağı 0 olan sayılar 10 ile kalansız bölünür. Rakamları toplamı 3’ün katı olan sayılar 3 ile, rakamları toplamı 9’un katı olan sayılar 9 ile kalansız bölünür.",
+      "hints": ["3 ve 9 için sayının rakamlarını topla; 2, 5 ve 10 için sadece son basamağa bak."],
+      "answers": [
+        {
+          "id": "divisible-by-3-9",
+          "question": "3 ve 9 ile bölünebilme kuralı nedir?",
+          "terms": ["bölünebil", "kalansız", "rakamları toplamı", "3’ün katı", "9’un katı"],
+          "text": "Rakamları toplamı 3’ün katıysa sayı 3’e, 9’un katıysa 9’a kalansız bölünür."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "both-3-and-9",
+        "sourceId": "rules-2-3-5-9-10",
+        "prompt": "Aşağıdaki sayılardan hangisi hem 3 ile hem de 9 ile kalansız bölünür?",
+        "options": ["141", "234", "305"],
+        "answer": 1,
+        "hint": "Rakamları toplamı 9’un katı olan sayıyı bul."
+      }
+    ]
+  }
+}

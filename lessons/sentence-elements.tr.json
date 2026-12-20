@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "sentence-elements",
+  "subject": "Türkçe",
+  "title": "Cümlenin ögeleri",
+  "language": "tr",
+  "exampleQuestion": "“Küçük kedi bahçede uyudu.” cümlesinde özneyi nasıl buluruz?",
+  "sections": [
+    {
+      "id": "predicate-and-subject",
+      "title": "Yüklem ve özne",
+      "text": "Yüklem cümlede yargıyı bildiren temel ögedir ve ögeler bulunurken ilk önce yüklem belirlenir. Cümlede yüklemin bildirdiği işi yapan veya durumu üzerine alan öge öznedir; özneyi bulmak için yükleme “Kim?” veya “Ne?” sorusu sorulur.",
+      "hints": ["Önce yüklemi bul, sonra yükleme “Kim?” veya “Ne?” sorusunu sor."],
+      "answers": [
+        {
+          "id": "find-subject",
+          "question": "Cümlede özne nasıl bulunur?",
+          "terms": ["özne", "yüklem", "cümlenin öge", "öge", "nesne"],
+          "text": "Önce yüklem bulunur, ardından yükleme “Kim?” veya “Ne?” sorusu sorularak özne belirlenir."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "find-subject-rain",
+        "sourceId": "predicate-and-subject",
+        "prompt": "“Sabah yağan yağmur sokakları tertemiz yaptı.” cümlesinde özne aşağıdakilerden hangisidir?",
+        "options": ["Sokakları", "Sabah yağan yağmur", "Tertemiz yaptı"],
+        "answer": 1,
+        "hint": "Yükleme “Tertemiz yapan ne?” sorusunu sor."
+      }
+    ]
+  }
+}

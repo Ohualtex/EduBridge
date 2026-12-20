@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "heat-and-expansion",
+  "subject": "Fen bilimleri",
+  "title": "Isı iletimi, genleşme ve büzülme",
+  "language": "tr",
+  "exampleQuestion": "Sıcak çorbanın içindeki metal kaşık neden ısınır?",
+  "sections": [
+    {
+      "id": "heat-transfer",
+      "title": "Isı aktarımı",
+      "text": "Isı, sıcaklığı yüksek maddeden sıcaklığı düşük maddeye aktarılır. Isı iletimi sırasında maddelerin birbirine temas etmesi aktarımı sağlar. İki maddenin sıcaklığı eşitlendiğinde ısı alışverişi durur.",
+      "hints": ["Hangi maddenin sıcaklığı daha yüksekse ısı oradan diğerine geçer."],
+      "answers": [
+        {
+          "id": "heat-direction",
+          "question": "Isı hangi yönde aktarılır?",
+          "terms": ["ısı", "sıcaklık", "iletim", "metal kaşık", "aktarım"],
+          "text": "Isı her zaman sıcaklığı yüksek olan maddeden sıcaklığı düşük olan maddeye aktarılır."
+        }
+      ]
+    },
+    {
+      "id": "expansion-contraction",
+      "title": "Genleşme ve büzülme",
+      "text": "Maddeler ısı aldığında hacmi artar, buna genleşme denir. Maddeler ısı verdiğinde hacmi azalır, buna büzülme denir.",
+      "hints": ["Madde ısınıyor mu yoksa soğuyor mu, buna göre hacmin artıp azalacağını düşün."],
+      "answers": [
+        {
+          "id": "expansion-rule",
+          "question": "Genleşme ve büzülme nedir?",
+          "terms": ["genleşme", "büzülme", "hacim", "tel", "kapak"],
+          "text": "Isı alan maddelerin hacminin artmasına genleşme, ısı veren maddelerin hacminin azalmasına büzülme denir."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "jar-lid",
+        "sourceId": "expansion-contraction",
+        "prompt": "Kavanozun sıkışmış metal kapağı sıcak suyun altında bekletilince kolay açılıyor. Bunun nedeni nedir?",
+        "options": ["Kapağın ısı vererek büzülmesi", "Kapağın ısı alarak genleşmesi", "Suyun kapağı eritmesi"],
+        "answer": 1,
+        "hint": "Metal kapak sıcak sudan ısı alır."
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "verbal-verb-tenses",
+  "subject": "Türkçe",
+  "title": "Fiillerde kip ve ek fiil",
+  "language": "tr",
+  "exampleQuestion": "“Hava bugün çok sıcaktı.” cümlesinde ek fiilin görevi nedir?",
+  "sections": [
+    {
+      "id": "auxiliary-verb",
+      "title": "Ek fiilin görevleri",
+      "text": "Ek fiil, isim soylu sözcüklere gelerek onları cümlede yüklem yapar. Ayrıca basit zamanlı fiillere gelerek birleşik zamanlı fiil oluşturur. Haber kipleri zaman bildirirken dilek kipleri zaman anlamı taşımaz.",
+      "hints": ["Yüklem olan sözcüğün isim soylu mu yoksa fiil mi olduğuna bak."],
+      "answers": [
+        {
+          "id": "ek-fiil-roles",
+          "question": "Ek fiil hangi iki görevde kullanılır?",
+          "terms": ["ek fiil", "kip", "yüklem", "birleşik zaman", "fiil"],
+          "text": "Ek fiil isim soylu sözcükleri yüklem yapar ve basit zamanlı fiilleri birleşik zamanlı yapar."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "noun-predicate",
+        "sourceId": "auxiliary-verb",
+        "prompt": "Aşağıdaki cümlelerin hangisinde ek fiil isim soylu bir sözcüğü yüklem yapmıştır?",
+        "options": ["Sabah erken uyanıyordu.", "Masadaki kitap benimmiş.", "Ödevini zamanında bitirecekti."],
+        "answer": 1,
+        "hint": "Yüklemi isim soylu olan cümleyi bul."
+      }
+    ]
+  }
+}

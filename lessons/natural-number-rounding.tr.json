@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "natural-number-rounding",
+  "subject": "Matematik",
+  "title": "Doğal sayılarda yuvarlama ve tahmin",
+  "language": "tr",
+  "exampleQuestion": "47 ile 32’yi en yakın onluğa yuvarlayarak nasıl tahmin ederiz?",
+  "sections": [
+    {
+      "id": "rounding-estimation",
+      "title": "Onluğa yuvarlama ve tahmin",
+      "text": "Toplama ve çıkarma işlemlerinde sayıları en yakın onluğa veya yüzlüğe yuvarlayarak sonucu tahmin edebiliriz. En yakın onluğa yuvarlarken birler basamağı 5 veya 5’ten büyükse sayı bir üst onluğa, 5’ten küçükse kendi onluğuna yuvarlanır.",
+      "hints": ["Sayının birler basamağındaki rakamın 5’ten küçük mü yoksa büyük mü olduğuna bak."],
+      "answers": [
+        {
+          "id": "how-to-round",
+          "question": "Sayılar en yakın onluğa nasıl yuvarlanır?",
+          "terms": ["yuvarla", "onluk", "yüzlük", "tahmin", "birler basamağı"],
+          "text": "Birler basamağı 5 veya daha büyükse sayı bir üst onluğa, 5’ten küçükse kendi onluğuna yuvarlanır."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "estimate-sum",
+        "sourceId": "rounding-estimation",
+        "prompt": "68 TL’lik kalem ile 24 TL’lik defterin toplam tutarını sayıları en yakın onluğa yuvarlayarak tahmin eden öğrenci kaç TL bulur?",
+        "options": ["80 TL", "90 TL", "100 TL"],
+        "answer": 1,
+        "hint": "68 sayısı 70’e, 24 sayısı 20’ye yuvarlanır."
+      }
+    ]
+  }
+}

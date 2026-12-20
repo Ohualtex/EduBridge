@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "punctuation-and-mi",
+  "subject": "Türkçe",
+  "title": "Yazım kuralları ve soru eki “mi”",
+  "language": "tr",
+  "exampleQuestion": "“Geliyor musun?” cümlesinde eklerin yazımı doğru mu?",
+  "sections": [
+    {
+      "id": "question-particle-mi",
+      "title": "Soru eki “mi”nin yazımı",
+      "text": "Soru eki “mi” (mı, mu, mü) kendisinden önceki sözcükten her zaman ayrı yazılır. Kendisinden sonra gelen kişi veya zaman ekleri ise soru ekine bitişik yazılır.",
+      "hints": ["Soru ekinin solundan ayrı, sağındaki eklerle bitişik yazılıp yazılmadığını kontrol et."],
+      "answers": [
+        {
+          "id": "mi-spelling",
+          "question": "Soru eki “mi” nasıl yazılır?",
+          "terms": ["soru eki", "yazım", "ayrı yazılır", "bitişik", "musun", "misin"],
+          "text": "Soru eki önceki sözcükten ayrı, kendisinden sonra gelen eklerle bitişik yazılır."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "wrong-mi-spelling",
+        "sourceId": "question-particle-mi",
+        "prompt": "Aşağıdaki cümlelerin hangisinde soru ekinin yazımında yanlışlık yapılmıştır?",
+        "options": ["Ödevini bitirdin mi?", "Yarın sinemaya gidiyormusun?", "Kitabı bana verir misin?"],
+        "answer": 1,
+        "hint": "Soru ekinin önceki sözcüğe bitişik yazıldığı seçeneği bul."
+      }
+    ]
+  }
+}
