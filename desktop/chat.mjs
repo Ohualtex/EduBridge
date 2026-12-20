@@ -49,8 +49,15 @@ function rankSources(topic) {
 }
 
 function supportedQuote(quote, section) {
-  const excerpt = typeof quote === 'string' && normalize(quote);
-  return excerpt && excerpt.length >= 12 && normalize(section.text).includes(excerpt);
+  if (typeof quote !== 'string') return false;
+  const cleaned = quote.trim().replace(/^ders notu:\s*/iu, '').replace(/^[“"«']+|[”"»']+$/gu, '');
+  const excerpt = normalize(cleaned);
+  return excerpt.length >= 12 && normalize(section.text).includes(excerpt);
+}
+
+function cleanOption(option, max) {
+  if (typeof option !== 'string') return '';
+  return boundedText(option.replace(/^\s*(?:[A-Da-d]|[1-4])\s*[).:\-]\s+/u, ''), max);
 }
 
 function sourceMaterial(sources) {
@@ -116,28 +123,40 @@ export async function generateTestQuestion(input, config) {
   const source = input.source ? findSource(input.source) : rankSources(topic)[0];
   if (!source) return insufficient;
   const { lesson, section } = source;
-  const result = await requestModelJson({
-    ...config,
-    messages: [
-      {
-        role: 'system',
-        content: `${tutor} Bir çoktan seçmeli soru yaz. prompt alanı gerçek bir soru, options üç farklı kısa seçenek, answer doğru seçeneğin sıfırdan başlayan numarası, reason tek cümlelik gerekçe, quote doğru cevabı destekleyen ders notundan aynen alınan bir cümle olsun.\nDers notu: ${section.text}`,
-      },
-      { role: 'user', content: JSON.stringify({ topic, previousQuestion }) + '\nAynı soru tekrar yazılmasın.' },
-    ],
-    schema: questionSchema,
-    maxTokens: 512,
-    temperature: input.retry === true ? 0.25 : 0,
-  });
-  const prompt = boundedText(result?.prompt, 240);
-  const reason = boundedText(result?.reason, 280);
-  const options = Array.isArray(result?.options) ? result.options.map((option) => boundedText(option, 140)) : [];
-  const uniqueOptions = new Set(options.map((option) => normalize(option).replace(/[.!?…]+$/u, '')));
-  if (!prompt || !reason || [topic, previousQuestion].some((previous) => normalize(prompt) === normalize(previous)) ||
-      options.length !== 3 || options.some((option) => !option) || uniqueOptions.size !== 3 ||
-      ![0, 1, 2].includes(result.answer) || !supportedQuote(result.quote, section)) return invalidGeneration;
-
-  return { kind: 'question', question: { prompt, options, answer: result.answer, source: sourceFor(lesson, section) } };
+  const temperatures = input.retry === true ? [0.25] : [0, 0.25];
+  for (const temperature of temperatures) {
+    let result;
+    try {
+      result = await requestModelJson({
+        ...config,
+        messages: [
+          {
+            role: 'system',
+            content: `${tutor} Bir çoktan seçmeli soru yaz. prompt alanı gerçek bir soru, options üç farklı kısa seçenek, answer doğru seçeneğin sıfırdan başlayan numarası, reason tek cümlelik gerekçe, quote doğru cevabı destekleyen ders notundan aynen alınan bir cümle olsun.\nDers notu: ${section.text}`,
+          },
+          { role: 'user', content: JSON.stringify({ topic, previousQuestion }) + '\nAynı soru tekrar yazılmasın.' },
+        ],
+        schema: questionSchema,
+        maxTokens: 512,
+        temperature,
+      });
+    } catch (error) {
+      if (error?.message === 'The local model did not finish its response.' && !config.signal?.aborted) {
+        continue;
+      }
+      throw error;
+    }
+    const prompt = boundedText(result?.prompt, 240);
+    const reason = boundedText(result?.reason, 280);
+    const options = Array.isArray(result?.options) ? result.options.map((option) => cleanOption(option, 140)) : [];
+    const uniqueOptions = new Set(options.map((option) => normalize(option).replace(/[.!?…]+$/u, '')));
+    if (prompt && reason && ![topic, previousQuestion].some((previous) => normalize(prompt) === normalize(previous)) &&
+        options.length === 3 && options.every(Boolean) && uniqueOptions.size === 3 &&
+        [0, 1, 2].includes(result.answer) && supportedQuote(result.quote, section)) {
+      return { kind: 'question', question: { prompt, options, answer: result.answer, source: sourceFor(lesson, section) } };
+    }
+  }
+  return invalidGeneration;
 }
 
 export async function explainTestAnswer(input, config) {

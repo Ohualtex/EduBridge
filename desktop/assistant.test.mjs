@@ -149,3 +149,31 @@ test('validates generated questions and retains the selected wrong answer in the
   assert.equal((await explainTestAnswer({ source: shadow, question: question.prompt,
     chosen: 'Büyür', expected: 'Küçülür' }, localModel)).kind, 'answer');
 });
+
+test('normalizes quoted excerpts, strips option labels, and retries quiz generation once', async (context) => {
+  let calls = 0;
+  stubModel(context, ({ temperature }) => {
+    calls += 1;
+    if (calls === 1) {
+      assert.equal(temperature, 0);
+      return { prompt: 'Gölgenin boyutu', options: ['A) Aynı', 'B) Aynı', 'C) Farklı'], answer: 0, reason: 'Geçersiz.', quote: shadowQuote };
+    }
+    assert.equal(temperature, 0.25);
+    return {
+      prompt: 'Kitap perdeye yaklaşırsa gölge nasıl değişir?',
+      options: ['A) Büyür', 'B. Küçülür', 'C) Değişmez'],
+      answer: 1,
+      reason: 'Perdeye yaklaşınca gölge küçülür.',
+      quote: `Ders notu: “${shadowQuote}”`,
+    };
+  });
+  const res = await generateTestQuestion({ topic: 'Gölgenin boyutu', source: shadow }, localModel);
+  assert.equal(calls, 2);
+  assert.equal(res.kind, 'question');
+  assert.deepEqual(res.question.options, ['Büyür', 'Küçülür', 'Değişmez']);
+  context.mock.method(globalThis, 'fetch', async () => Response.json({
+    choices: [{ finish_reason: 'length', message: { content: '{}' } }],
+  }));
+  assert.equal((await generateTestQuestion({ topic: 'Gölgenin boyutu', source: shadow }, localModel)).kind,
+    'invalid-generation');
+});
