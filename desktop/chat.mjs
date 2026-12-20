@@ -226,19 +226,34 @@ export async function explainTestAnswer(input, config) {
   const chosen = boundedText(input.chosen, 140);
   const expected = boundedText(input.expected, 140);
   if (!source || !question || !chosen || !expected || normalize(chosen) === normalize(expected)) return invalid;
-  const result = await requestModelJson({
-    ...config,
-    messages: [
-      {
-        role: 'system',
-        content: `${tutor} Öğrencinin seçiminin neden yanlış olduğunu açıkla. answer alanına iki kısa cümle, quote alanına açıklamayı destekleyen metni kaynaktan aynen kopyala.\nDers notu: ${source.section.text}`,
-      },
-      { role: 'user', content: JSON.stringify({ question, chosen, expected }) },
-    ],
-    schema: objectSchema({ answer: text, quote: text }),
-    maxTokens: 220,
-  });
-  const answer = boundedText(result?.answer, 500);
-  if (!answer || !supportedQuote(result.quote, source.section)) return invalidGeneration;
-  return { kind: 'answer', answer, source: sourceFor(source.lesson, source.section) };
+  const attempts = [{ temperature: 0 }, { temperature: 0.25, repeatPenalty: 1.12 }];
+  for (const { temperature, repeatPenalty } of attempts) {
+    let result;
+    try {
+      result = await requestModelJson({
+        ...config,
+        messages: [
+          {
+            role: 'system',
+            content: `${tutor} Öğrencinin seçtiği “${chosen}” cevabı yanlıştır; doğru cevap “${expected}” seçeneğidir. “${chosen}” seçeneğinin neden yanlış olduğunu ve doğru cevabın neden “${expected}” olduğunu answer alanında iki kısa cümleyle açıkla. quote alanına açıklamayı destekleyen metni ders notundan aynen kopyala.\nDers notu: ${source.section.text}`,
+          },
+          { role: 'user', content: JSON.stringify({ question, chosen, expected }) },
+        ],
+        schema: objectSchema({ answer: text, quote: text }),
+        maxTokens: 260,
+        temperature,
+        repeatPenalty,
+      });
+    } catch (error) {
+      if (error?.message === 'The local model did not finish its response.' && !config.signal?.aborted) {
+        continue;
+      }
+      throw error;
+    }
+    const answer = boundedText(result?.answer, 500);
+    if (answer && supportedQuote(result.quote, source.section)) {
+      return { kind: 'answer', answer, source: sourceFor(source.lesson, source.section) };
+    }
+  }
+  return invalidGeneration;
 }

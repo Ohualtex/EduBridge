@@ -236,3 +236,24 @@ test('resolves a lesson-level source reference without section id during quiz ge
   assert.equal(res.kind, 'question');
   assert.equal(res.question.source.id, 'direct-proportion');
 });
+
+test('retries explainTestAnswer once when the first explanation fails quote validation', async (context) => {
+  let calls = 0;
+  stubModel(context, ({ temperature }) => {
+    calls += 1;
+    if (calls === 1) {
+      assert.equal(temperature, 0);
+      return { answer: 'Yanlış.', quote: 'Ders notunda olmayan sahte alıntı.' };
+    }
+    assert.equal(temperature, 0.25);
+    return { answer: 'Büyür seçeneği fener için geçerlidir; perdeye yaklaşınca gölge küçülür.', quote: shadowQuote };
+  });
+  const res = await explainTestAnswer({
+    source: shadow,
+    question: 'Kitap perdeye yaklaşırsa gölge nasıl değişir?',
+    chosen: 'Büyür',
+    expected: 'Küçülür',
+  }, localModel);
+  assert.equal(calls, 2);
+  assert.equal(res.kind, 'answer');
+});
