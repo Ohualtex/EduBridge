@@ -20,6 +20,7 @@ let panelVersion = 0;
 let panelTrigger;
 let chatScrollTop = 0;
 let openMenuChatId = null;
+let chatsCollapsed = false;
 
 function element(tag, label, className) {
   const node = document.createElement(tag);
@@ -204,10 +205,10 @@ function deleteConversation(chat) {
 }
 
 function renderSidebar() {
-  const ordered = [
-    ...conversations.filter((chat) => chat.pinned),
-    ...conversations.filter((chat) => !chat.pinned),
-  ];
+  const pinned = conversations.filter((chat) => chat.pinned);
+  const unpinned = conversations.filter((chat) => !chat.pinned);
+  const ordered = chatsCollapsed ? pinned : [...pinned, ...unpinned];
+  ui.chatList.hidden = ordered.length === 0 && chatsCollapsed;
   ui.chatList.replaceChildren(...ordered.map((chat) => {
     const row = element('div', '', chat === active ? 'chat-item is-active' : 'chat-item');
     const entry = button('', () => {
@@ -648,9 +649,9 @@ byId('close-sidebar').addEventListener('click', () => {
   ui.openSidebar.focus();
 });
 ui.toggleChats.addEventListener('click', () => {
-  const expanded = ui.toggleChats.getAttribute('aria-expanded') === 'true';
-  ui.toggleChats.setAttribute('aria-expanded', String(!expanded));
-  ui.chatList.hidden = expanded;
+  chatsCollapsed = !chatsCollapsed;
+  ui.toggleChats.setAttribute('aria-expanded', String(!chatsCollapsed));
+  renderSidebar();
 });
 byId('close-source').addEventListener('click', () => closeSource());
 byId('library-button').addEventListener('click', (event) => void openLibrary(event.currentTarget));
