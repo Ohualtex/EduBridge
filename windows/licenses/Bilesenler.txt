@@ -1,0 +1,14 @@
+Node.js v22.24.0 (Windows x64)
+https://nodejs.org/dist/v22.24.0/
+
+llama.cpp b13504 (Windows x64 CPU, with LLVM OpenMP)
+https://github.com/ggml-org/llama.cpp/releases/tag/b13504
+
+Microsoft Visual C++ x64 Runtime 14.52.37025
+Microsoft software license terms: https://aka.ms/VCRedistLicense
+Local deployment: https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp
+
+EduBridge 2B v4 step 200 Q4_K_M
+Based on Qwen3.5-2B, adapted for EduBridge using QLoRA and converted to GGUF.
+Upstream: https://huggingface.co/Qwen/Qwen3.5-2B
+Model release and SHA-256: https://github.com/Ohualtex/EduBridge/releases/tag/v0.1-preview

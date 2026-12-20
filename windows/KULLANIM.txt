@@ -1,0 +1,12 @@
+EduBridge · Windows x64
+
+1. USB bellekteki EduBridge-Windows-x64 klasörünü bütünüyle bilgisayara kopyalayın.
+2. Kopyaladığınız klasörde EduBridge.cmd dosyasına çift tıklayın.
+3. Tarayıcı otomatik açılmazsa http://127.0.0.1:4173 adresini açın.
+4. Dersleri hemen açabilirsiniz. Sohbete başlamadan önce başlatıcı
+   penceresinde “Local model is ready” yazısını bekleyin.
+5. İşiniz bittiğinde başlatıcı penceresinde Ctrl+C tuşlarına basın.
+
+Model dosyası eksikse dersleri kullanmaya devam edebilirsiniz. Sohbet
+için 2b-v4-step200-Q4_K_M.gguf dosyasını models klasörüne koyup yeniden açın.
+Sohbet geçmişi ve notlar kullanılan tarayıcı profilinde tutulur.
