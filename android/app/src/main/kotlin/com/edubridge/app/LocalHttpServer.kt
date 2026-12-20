@@ -16,11 +16,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 class LocalHttpServer(
-  private val assets: AssetManager,
+  private val readAsset: (String) -> ByteArray,
   private val lessons: EduBridgeLessons,
   private val engine: EduBridgeChatEngine,
   preferredPort: Int = 4173,
 ) {
+  constructor(
+    assets: AssetManager,
+    lessons: EduBridgeLessons,
+    engine: EduBridgeChatEngine,
+    preferredPort: Int = 4173,
+  ) : this({ path -> assets.open(path).use { it.readBytes() } }, lessons, engine, preferredPort)
   private val serverSocket: ServerSocket = try {
     ServerSocket(preferredPort, 32, InetAddress.getByName("127.0.0.1"))
   } catch (_: IOException) {
@@ -101,7 +107,7 @@ class LocalHttpServer(
             else -> {
               val asset = staticAssets[path]
               if (asset != null) {
-                val bytes = assets.open(asset.first).use { it.readBytes() }
+                val bytes = readAsset(asset.first)
                 sendBytes(s, 200, asset.second, bytes)
               } else {
                 sendJson(s, 404, JSONObject().put("message", "Bu sayfa bulunamadı."))

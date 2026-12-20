@@ -3,6 +3,7 @@ package com.edubridge.app
 import android.content.res.AssetManager
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.util.Locale
 import kotlin.math.abs
 
@@ -42,7 +43,14 @@ data class Lesson(
   val rawJson: String,
 )
 
-class EduBridgeLessons(assets: AssetManager) {
+class EduBridgeLessons private constructor(rawLessonJsonFiles: List<String>) {
+  constructor(assets: AssetManager) : this(
+    (assets.list("lessons") ?: emptyArray())
+      .filter { it.endsWith(".json") }
+      .sorted()
+      .map { filename -> assets.open("lessons/$filename").bufferedReader(Charsets.UTF_8).use { it.readText() } }
+  )
+
   companion object {
     const val DEFAULT_LESSON_ID = "fraction-comparisons"
     val TR_LOCALE: Locale = Locale.forLanguageTag("tr")
@@ -51,6 +59,13 @@ class EduBridgeLessons(assets: AssetManager) {
     private val COMPARISON_REGEX = Regex("hangisi|büyük|küçük|karşılaştır|eşit|[<>]")
     private val SMALLER_REGEX = Regex("küçük")
     private val LARGER_REGEX = Regex("büyük")
+
+    fun fromDirectory(dir: File): EduBridgeLessons {
+      val files = (dir.listFiles { file -> file.isFile && file.name.endsWith(".json") } ?: emptyArray())
+        .sortedBy { it.name }
+        .map { it.readText(Charsets.UTF_8) }
+      return EduBridgeLessons(files)
+    }
   }
 
   val catalog: List<Lesson>
@@ -58,13 +73,9 @@ class EduBridgeLessons(assets: AssetManager) {
   private val lessonsById = LinkedHashMap<String, Lesson>()
 
   init {
-    val files = (assets.list("lessons") ?: emptyArray())
-      .filter { it.endsWith(".json") }
-      .sorted()
     val loaded = mutableListOf<Lesson>()
     val catalogArr = JSONArray()
-    for (filename in files) {
-      val raw = assets.open("lessons/$filename").bufferedReader(Charsets.UTF_8).use { it.readText() }
+    for (raw in rawLessonJsonFiles) {
       val obj = JSONObject(raw)
       val sectionsArr = obj.getJSONArray("sections")
       val sections = (0 until sectionsArr.length()).map { i ->
