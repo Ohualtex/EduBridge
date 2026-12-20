@@ -59,7 +59,7 @@ function restore() {
 
 const saved = restore();
 const conversations = saved.conversations.slice(0, 20);
-let active = conversations.find(({ id }) => id === saved.activeId) ?? conversations[0] ?? newConversation();
+let active = newConversation();
 
 function persist() {
   if (!conversations.includes(active) && (active.turns.length || active.draft || active.test)) {
