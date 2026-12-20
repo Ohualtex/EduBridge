@@ -28,7 +28,9 @@ function sourceFor(lesson, section) {
 
 function findSource(reference) {
   const lesson = typeof reference?.lessonId === 'string' && getLesson(reference.lessonId);
-  const section = lesson && lesson.sections.find(({ id }) => id === reference.id);
+  if (!lesson) return null;
+  if (typeof reference.id !== 'string') return { lesson, section: lesson.sections[0] };
+  const section = lesson.sections.find(({ id }) => id === reference.id);
   return section ? { lesson, section } : null;
 }
 
@@ -170,7 +172,10 @@ export async function generateTestQuestion(input, config) {
   const topic = boundedText(input.topic, 300);
   if (!topic) return invalid;
   const previousQuestion = boundedText(input.previousQuestion, 240);
-  const source = input.source ? findSource(input.source) : rankSources(topic)[0];
+  const matchedInLesson = input.source?.lessonId && typeof input.source.id !== 'string'
+    ? rankSources(topic).find((candidate) => candidate.lesson.id === input.source.lessonId)
+    : null;
+  const source = matchedInLesson ?? (input.source ? findSource(input.source) : rankSources(topic)[0]);
   if (!source) return insufficient;
   const { lesson, section } = source;
   const attempts = input.retry === true

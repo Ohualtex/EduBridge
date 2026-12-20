@@ -220,3 +220,19 @@ test('allows a question-shaped topic as the quiz prompt while still blocking rep
   }, localModel);
   assert.equal(repeated.kind, 'invalid-generation');
 });
+
+test('resolves a lesson-level source reference without section id during quiz generation', async (context) => {
+  stubModel(context, () => ({
+    prompt: 'Sabit hızla 2 saatte 140 km giden araç 5 saatte kaç km gider?',
+    options: ['280 km', '350 km', '420 km'],
+    answer: 1,
+    reason: 'Saatte 70 km hızla 5 saatte 350 km yol alınır.',
+    quote: 'Doğru orantılı iki çokluktan biri artarken diğeri de aynı oranda artar.',
+  }));
+  const res = await generateTestQuestion({
+    topic: 'Doğru orantı',
+    source: { lessonId: 'linear-equations' },
+  }, localModel);
+  assert.equal(res.kind, 'question');
+  assert.equal(res.question.source.id, 'direct-proportion');
+});
