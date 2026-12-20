@@ -227,10 +227,12 @@ function openConversation(chat) {
 }
 
 function showView(next) {
+  const previousView = view;
   if (view === 'chat' && next !== 'chat') chatScrollTop = ui.scroll.scrollTop;
   view = next;
   if (next !== 'chat') closeSource(false);
   render();
+  if (next === 'notes' && previousView !== 'notes') void renderNotesLibrary();
   if (next === 'chat') {
     ui.scroll.scrollTop = chatScrollTop;
     ui.question.focus();
@@ -385,7 +387,7 @@ function render({ follow = false } = {}) {
   ui.stop.hidden = !generatingChat;
   renderSidebar();
   if (showingNotes) {
-    renderNotes();
+    renderStudentNotes();
   } else {
     renderConversation(follow || generatingChat);
     renderComposerHints();
@@ -551,7 +553,18 @@ function saveNoteForm(event) {
   const subject = noteSubjects.includes(ui.noteSubject.value) ? ui.noteSubject.value : 'Genel';
   const title = ui.noteTitle.value.trim();
   const content = ui.noteBody.value.trim();
-  if (!title || !content) return;
+  if (!title) {
+    ui.noteTitle.value = '';
+    ui.noteTitle.reportValidity();
+    ui.noteTitle.focus();
+    return;
+  }
+  if (!content) {
+    ui.noteBody.value = '';
+    ui.noteBody.reportValidity();
+    ui.noteBody.focus();
+    return;
+  }
   const now = Date.now();
   if (noteEditor?.mode === 'edit' && noteEditor.id) {
     const target = studentNotes.find((note) => note.id === noteEditor.id);
@@ -735,11 +748,6 @@ async function renderNotesLibrary() {
   }
 }
 
-function renderNotes() {
-  renderStudentNotes();
-  void renderNotesLibrary();
-}
-
 async function openLibrary(trigger) {
   showSidebar(false);
   if (trigger === ui.libraryButton && view === 'notes') {
@@ -747,6 +755,10 @@ async function openLibrary(trigger) {
     return;
   }
   selectedLessonId = null;
+  if (view === 'notes') {
+    void renderNotesLibrary();
+    return;
+  }
   showView('notes');
 }
 
