@@ -441,7 +441,6 @@ legend { padding: 0; font-size: 1.2rem; font-weight: 680; }
   .topbar h1 { order: 4; margin-top: 3px; }
   .topbar .offline { margin-inline-start: auto; order: 1; }
   #open-sidebar { order: 2; min-width: 44px; }
-  #start-test { order: 5; }
   .topbar button { font-size: .88rem; padding-inline: 8px; }
   .message { max-width: 100%; }
   .student { max-width: 88%; }

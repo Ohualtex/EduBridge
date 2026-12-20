@@ -1,7 +1,7 @@
 const byId = (id) => document.getElementById(id);
 const ui = {
   workspace: byId('workspace'), sidebar: byId('sidebar'), sidebarResizer: byId('sidebar-resizer'), openSidebar: byId('open-sidebar'),
-  toggleChats: byId('toggle-chats'), chatList: byId('chat-list'), title: byId('screen-title'), startTest: byId('start-test'),
+  toggleChats: byId('toggle-chats'), chatList: byId('chat-list'), title: byId('screen-title'),
   chat: byId('chat-view'), scroll: byId('chat-scroll'), transcript: byId('transcript'),
   welcome: byId('welcome'), starterList: byId('starter-list'), composerHints: byId('composer-hints'),
   question: byId('question'), send: byId('send'), stop: byId('stop'),
@@ -323,8 +323,6 @@ function render({ follow = false } = {}) {
   document.title = 'EduBridge | ' + (showingChat ? ui.title.textContent : ui.testTitle.textContent);
   ui.chat.hidden = false;
   ui.test.hidden = showingChat;
-  ui.startTest.hidden = false;
-  ui.startTest.textContent = active.test && active.test.answers.length < active.test.total ? 'Teste dön' : 'Test oluştur';
   ui.send.hidden = generatingChat;
   ui.stop.hidden = !generatingChat;
   renderSidebar();
@@ -755,16 +753,6 @@ ui.stop.addEventListener('click', () => {
   cancelPending();
   render();
   ui.question.focus();
-});
-ui.startTest.addEventListener('click', () => {
-  cancelPending();
-  if (active.test && active.test.answers.length < active.test.total) {
-    showView('test');
-    return;
-  }
-  showView('topic');
-  ui.topic.value = topicDraft;
-  ui.topic.focus();
 });
 byId('back-to-chat').addEventListener('click', () => {
   cancelPending();
