@@ -249,6 +249,23 @@ input[type="text"], textarea {
 }
 textarea { flex: 1; resize: vertical; max-height: 9rem; }
 textarea::placeholder { color: var(--muted); }
+button.icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+button.stop-action {
+  color: white;
+  background: #c53030;
+  border-color: #c53030;
+}
+button.stop-action:hover {
+  background: #9b2c2c;
+  border-color: #9b2c2c;
+}
 
 .source-panel {
   overflow-y: auto;

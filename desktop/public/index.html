@@ -43,8 +43,18 @@
           <form id="question-form" class="composer">
             <label for="question" class="visually-hidden">Ders sorusu</label>
             <textarea id="question" rows="1" minlength="2" maxlength="300" placeholder="Sorunu yaz…" required></textarea>
-            <button type="submit" id="send">Gönder</button>
-            <button type="button" id="stop" class="secondary" hidden>Durdur</button>
+            <button type="submit" id="send" class="icon-action" aria-label="Gönder" title="Gönder">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2 11 13"/>
+                <path d="m22 2-7 20-4-9-9-4Z"/>
+              </svg>
+            </button>
+            <button type="button" id="stop" class="icon-action stop-action" aria-label="Durdur" title="Durdur" hidden>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1"/>
+                <rect x="14" y="5" width="4" height="14" rx="1"/>
+              </svg>
+            </button>
           </form>
         </section>
 
