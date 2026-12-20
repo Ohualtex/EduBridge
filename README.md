@@ -1,6 +1,6 @@
 # EduBridge
 
-EduBridge, düzenli internet erişimi olmayan 5, 6, 7 ve 8. sınıf öğrencileri için cihazda çalışan bir eğitim asistanı. Başlangıç paketlerinde matematik, fen bilimleri ve Türkçe derslerinden 14 örnek ünite bulunur. Öğrenci karşılama kartlarından bir soru seçebilir ya da sohbete doğrudan yazabilir; ders notuyla eşleşen yanıtlarda dayanak metni açabilir ve alt yönlendirme önerisiyle sohbet önündeki kartta test oluşturabilir.
+EduBridge, düzenli internet erişimi olmayan 5, 6, 7 ve 8. sınıf öğrencileri için cihazda çalışan bir eğitim asistanı. Başlangıç paketlerinde matematik, fen bilimleri ve Türkçe derslerinden 24 örnek ünite bulunur. Öğrenci karşılama kartlarından bir soru seçebilir ya da sohbete doğrudan yazabilir; ders notuyla eşleşen yanıtlarda dayanak metni açabilir ve alt yönlendirme önerisiyle sohbet önündeki kartta test oluşturabilir.
 
 Uygulama sayısal kesir karşılaştırmalarını doğrudan hesaplar. Yerel model, eşleşen ders metinlerini ve önceki sohbet bağlamını kullanarak kaynaklı yanıt verir; yüklü ünitelerle eşleşmeyen selamlaşma ve genel sorularda da ortaokul öğretmeni olarak kısa yanıt üretir. Testlerde uygulama soru yapısını ve kaynak alıntısını denetler, ardından puanı ve yanlış açıklamasını gösterir. Modelin eğitim içeriği doğruluğu cihaz testlerinde ayrıca değerlendirilir.
 
@@ -28,4 +28,4 @@ Tarayıcıda `http://127.0.0.1:4173` adresini açın. Uygulama ve model portlar�
 npm test
 ```
 
-Testler sayısal yanıtları, 14 ders paketinin doğrulamasını, metin içi kaynak seçimini, genel sohbet yanıtını ve alıştırma değerlendirmesini kontrol eder. Model çağrısı taklit edilerek devam sorusu, geçersiz kaynak alıntısı, alıntı/seçenek etiketi temizliği, tekrarlı veya boş test seçenekleri ve yanlış seçime yönelik geri bildirim de sınanır.
+Testler sayısal yanıtları, 24 ders paketinin doğrulamasını, metin içi kaynak seçimini, genel sohbet yanıtını ve alıştırma değerlendirmesini kontrol eder. Model çağrısı taklit edilerek devam sorusu, geçersiz kaynak alıntısı, alıntı/seçenek etiketi temizliği, tekrarlı veya boş test seçenekleri ve yanlış seçime yönelik geri bildirim de sınanır.
