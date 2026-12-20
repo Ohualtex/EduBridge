@@ -78,11 +78,14 @@ button.secondary:hover, button.quiet:hover { background: var(--wash); }
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
+  background: rgba(255, 254, 251, .75);
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
-.chat-item:hover { background: var(--white); }
-.chat-item.is-active { background: var(--forest); }
+.chat-item:hover { background: var(--white); border-color: var(--forest); }
+.chat-item.is-active,
+.chat-item.is-active:hover { background: var(--forest); border-color: var(--forest); }
 button.chat-link {
   flex: 1;
   min-width: 0;
@@ -94,10 +97,11 @@ button.chat-link {
   background: transparent;
   border-color: transparent;
 }
+button.chat-link:hover { background: transparent; }
 .chat-item.is-active button.chat-link,
 .chat-item.is-active button.chat-menu-toggle { color: white; }
-.chat-item.is-active button.chat-link:hover,
-.chat-item.is-active button.chat-menu-toggle:hover { background: rgba(255, 255, 255, .14); }
+.chat-item.is-active button.chat-link:hover { background: transparent; }
+.chat-item.is-active button.chat-menu-toggle:hover { background: rgba(255, 255, 255, .16); }
 button.chat-menu-toggle {
   min-width: 36px;
   min-height: 40px;
