@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "states-of-matter",
+  "subject": "Fen bilimleri",
+  "title": "Maddenin hâl değişimleri",
+  "language": "tr",
+  "exampleQuestion": "Soğuk bardağın dışındaki su damlacıkları nasıl oluşur?",
+  "sections": [
+    {
+      "id": "evaporation-condensation",
+      "title": "Buharlaşma ve yoğuşma",
+      "text": "Buharlaşma, sıvı hâldeki maddenin ısı alarak gaz hâline geçmesidir. Yoğuşma ise gaz hâldeki maddenin ısı vererek sıvı hâle dönüşmesidir. Soğuk bir bardağın dışındaki su damlacıkları havadaki su buharının yoğuşmasıyla oluşur.",
+      "hints": ["Maddenin ısı mı aldığını yoksa ısı mı verdiğini belirle."],
+      "answers": [
+        {
+          "id": "condensation-example",
+          "question": "Buharlaşma ve yoğuşma nedir?",
+          "terms": ["buharlaşma", "yoğuşma", "su buharı", "bardak", "damlacık", "hâl değişim"],
+          "text": "Sıvının ısı alıp buharlaşması, su buharının ise ısı verip sıvıya dönüşmesi (yoğuşma) hâl değişimidir."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "cold-glass-drops",
+        "sourceId": "evaporation-condensation",
+        "prompt": "Buzdolabından çıkarılan soğuk şişenin dışında kısa süre sonra su damlacıkları görülmesi hangi olaydır?",
+        "options": ["Erime", "Yoğuşma", "Donma"],
+        "answer": 1,
+        "hint": "Havadaki su buharının soğuk yüzeyde sıvılaştığını düşün."
+      }
+    ]
+  }
+}

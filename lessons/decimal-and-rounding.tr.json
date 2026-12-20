@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "decimal-and-rounding",
+  "subject": "Matematik",
+  "title": "Ondalık sayılar ve yuvarlama",
+  "language": "tr",
+  "exampleQuestion": "3,4 ile 3,35 nasıl karşılaştırılır?",
+  "sections": [
+    {
+      "id": "compare-decimals",
+      "title": "Ondalık sayıları karşılaştırma",
+      "text": "Ondalık sayılar karşılaştırılırken önce tam kısma, sonra sırayla onda birler ve yüzde birler basamaklarına bakılır. Ondalık kısmın sağına yazılan sıfır sayının değerini değiştirmez. Örneğin 3,4 sayısı 3,40 olarak yazılabilir.",
+      "hints": ["Basamak sayılarını eşitlemek için kısa ondalık kısmın sağına sıfır yaz."],
+      "answers": [
+        {
+          "id": "decimal-compare-rule",
+          "question": "Ondalık sayılar nasıl karşılaştırılır?",
+          "terms": ["ondalık", "onda birler", "yüzde birler", "tam kısım", "virgül"],
+          "text": "Önce tam kısma, eşitse onda birler ve yüzde birler basamaklarına soldan sağa bakılır."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "decimal-zero",
+        "sourceId": "compare-decimals",
+        "prompt": "Aşağıdaki sayılardan hangisi 4,5 sayısına eşittir?",
+        "options": ["4,05", "4,50", "45,0"],
+        "answer": 1,
+        "hint": "Ondalık kısmın en sağına yazılan sıfır sayının değerini değiştirmez."
+      }
+    ]
+  }
+}

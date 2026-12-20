@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "mixtures-separation",
+  "subject": "Fen bilimleri",
+  "title": "Karışımları ayırma ve yoğunluk",
+  "language": "tr",
+  "exampleQuestion": "Tuzlu sudan tuzu ayırmak için hangi yöntem kullanılır?",
+  "sections": [
+    {
+      "id": "filtration-evaporation",
+      "title": "Süzme ve buharlaştırma",
+      "text": "Süzme, sıvıda çözünmeden duran katı parçaları ayırabilir. Sıvıda çözünmüş bir katıyı elde etmek için sıvı buharlaştırılabilir. Yoğunluğu suyun yoğunluğundan küçük olan katılar suda yüzer, büyük olanlar batar.",
+      "hints": ["Katı maddenin sıvıda çözünüp çözünmediğine bak."],
+      "answers": [
+        {
+          "id": "separate-salt-sand",
+          "question": "Karışımlar nasıl ayrılır?",
+          "terms": ["karışım", "süzme", "buharlaştır", "tuzlu su", "kum", "yoğunluk"],
+          "text": "Çözünmemiş kum gibi katılar süzmeyle, suda çözünmüş tuz ise suyun buharlaştırılmasıyla ayrılır."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "sand-water",
+        "sourceId": "filtration-evaporation",
+        "prompt": "Kum ile su karışımından kumu ayırmak için hangi yöntem uygundur?",
+        "options": ["Süzme", "Karıştırma", "Soğutma"],
+        "answer": 0,
+        "hint": "Kum suda çözünmez."
+      }
+    ]
+  }
+}

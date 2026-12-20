@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "exponents-and-triangles",
+  "subject": "Matematik",
+  "title": "Üslü ifadeler ve üçgenin iç açıları",
+  "language": "tr",
+  "exampleQuestion": "Üçgenin iç açıları toplamı kaç derecedir?",
+  "sections": [
+    {
+      "id": "triangle-angles",
+      "title": "Üçgenin iç açıları",
+      "text": "Düzlemde bir üçgenin iç açıları toplamı 180 derecedir. Bir açı 90 dereceyse diğer iki açının toplamı 90 derecedir. Eşkenar üçgenin üç kenarı ve üç iç açısı birbirine eşittir, her bir açısı 60 derecedir.",
+      "hints": ["Bilinen iki açıyı toplayıp 180 dereceden çıkar."],
+      "answers": [
+        {
+          "id": "sum-of-angles",
+          "question": "Üçgenin iç açıları toplamı kaçtır?",
+          "terms": ["üçgen", "iç açı", "180", "dik açı", "eşkenar"],
+          "text": "Her üçgenin üç iç açısının toplamı 180 derecedir."
+        }
+      ]
+    },
+    {
+      "id": "exponent-rules",
+      "title": "Üslü ifadelerde çarpma ve bölme",
+      "text": "Tabanları aynı olan üslü ifadeler çarpılırken üsler toplanır ve ortak tabana üs olarak yazılır. Tabanları aynı üslü ifadeler bölünürken payın üssünden paydanın üssü çıkarılır.",
+      "hints": ["Tabanlar aynıysa ortak tabanı koruyup üsler üzerinde işlem yap."],
+      "answers": [
+        {
+          "id": "multiply-exponents",
+          "question": "Üslü ifadeler nasıl çarpılır?",
+          "terms": ["üslü", "taban", "üs", "çarp", "böl"],
+          "text": "Tabanlar aynıysa çarpmada üsler toplanır, bölmede payın üssünden paydanın üssü çıkarılır."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "third-angle",
+        "sourceId": "triangle-angles",
+        "prompt": "İki iç açısı 50 derece ve 60 derece olan üçgenin üçüncü açısı kaç derecedir?",
+        "options": ["60 derece", "70 derece", "80 derece"],
+        "answer": 1,
+        "hint": "50 ile 60’ı toplayıp 180’den çıkar."
+      }
+    ]
+  }
+}

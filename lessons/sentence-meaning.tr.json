@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "sentence-meaning",
+  "subject": "Türkçe",
+  "title": "Sözcükte anlam ve çıkarım",
+  "language": "tr",
+  "exampleQuestion": "Gerçek anlam ile mecaz anlam arasındaki fark nedir?",
+  "sections": [
+    {
+      "id": "literal-figurative",
+      "title": "Gerçek, mecaz ve eş anlam",
+      "text": "Bir sözcüğün akla ilk gelen temel anlamına gerçek anlam denir. Sözcüğün gerçek anlamından uzaklaşarak kazandığı yeni anlama mecaz anlam denir. Eş anlamlı sözcükler benzer veya aynı anlamı ifade eder; örneğin cevap ve yanıt birbirinin yerine kullanılabilir.",
+      "hints": ["Sözcük cümlede temel anlamıyla mı yoksa benzetme yoluyla kazandığı yeni bir anlamla mı kullanılmış?"],
+      "answers": [
+        {
+          "id": "meaning-types",
+          "question": "Gerçek ve mecaz anlam nedir?",
+          "terms": ["gerçek anlam", "mecaz anlam", "eş anlam", "sözcük", "kelime"],
+          "text": "Akla ilk gelen temel anlam gerçek anlam, ondan uzaklaşarak kazanılan yeni anlam mecaz anlamdır."
+        }
+      ]
+    },
+    {
+      "id": "text-inference",
+      "title": "Metinden çıkarım yapma",
+      "text": "Çıkarım, metinde açıkça verilmeyen bir yargıya metindeki ipuçlarından ulaşmaktır. Geçerli bir çıkarım mutlaka metinde geçen ayrıntılarla gerekçelendirilebilmelidir.",
+      "hints": ["Yargıyı destekleyen somut ipuçlarını metnin içinden göster."],
+      "answers": [
+        {
+          "id": "how-to-infer",
+          "question": "Çıkarım nasıl yapılır?",
+          "terms": ["çıkarım", "ipucu", "gerekçe", "yargı"],
+          "text": "Metindeki somut ayrıntıları ve ipuçlarını birleştirerek açıkça yazmayan bir sonuca ulaşmaya çıkarım denir."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "figurative-example",
+        "sourceId": "literal-figurative",
+        "prompt": "Aşağıdaki cümlelerin hangisinde “soğuk” sözcüğü mecaz anlamda kullanılmıştır?",
+        "options": ["Bardaktaki su çok soğuktu", "Arkadaşının soğuk sözleri onu üzdü", "Kışın rüzgâr soğuk eser"],
+        "answer": 1,
+        "hint": "Sıcaklıkla ölçülemeyen bir tavır ara."
+      }
+    ]
+  }
+}

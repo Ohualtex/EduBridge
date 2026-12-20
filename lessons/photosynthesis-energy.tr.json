@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "photosynthesis-energy",
+  "subject": "Fen bilimleri",
+  "title": "Fotosentez ve enerji",
+  "language": "tr",
+  "exampleQuestion": "Bitkiler fotosentez yaparken nelerden yararlanır ve ne üretir?",
+  "sections": [
+    {
+      "id": "photosynthesis-process",
+      "title": "Fotosentez süreci",
+      "text": "Fotosentez sırasında bitki, ışık enerjisinden yararlanarak karbondioksit ve sudan besin ile oksijen üretir. Bu olay bitkilerin yapraklarındaki kloroplastlarda gerçekleşir. Güneş enerjisi yenilenebilir bir enerji kaynağıdır.",
+      "hints": ["Bitkinin dışarıdan aldıkları ile dışarıya verdiklerini iki ayrı grup hâlinde düşün."],
+      "answers": [
+        {
+          "id": "photosynthesis-basics",
+          "question": "Fotosentez nedir?",
+          "terms": ["fotosentez", "kloroplast", "oksijen", "karbondioksit", "besin", "bitki"],
+          "text": "Bitkilerin ışık enerjisi kullanarak karbondioksit ve sudan besin ile oksijen üretmesine fotosentez denir."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "photosynthesis-products",
+        "sourceId": "photosynthesis-process",
+        "prompt": "Bitkilerin fotosentez sonucunda ürettiği iki madde aşağıdakilerden hangisidir?",
+        "options": ["Besin ve oksijen", "Su ve karbondioksit", "Tuz ve azot"],
+        "answer": 0,
+        "hint": "Bitkinin kendi için yaptığı besini ve havaya verdiği gazı hatırla."
+      }
+    ]
+  }
+}
