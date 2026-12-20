@@ -29,7 +29,7 @@
         {
           "id": "calc-slope",
           "question": "Doğrunun eğimi nasıl hesaplanır?",
-          "terms": ["eğim", "dikey", "yatay", "rampa", "doğru"],
+          "terms": ["eğim", "dikey", "yatay", "rampa", "doğrunun eğimi", "artan doğru"],
           "text": "Dikey uzunluğu veya dikey değişimi yatay değişime bölerek doğrunun eğimini bulabilirsin."
         }
       ]
