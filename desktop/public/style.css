@@ -475,11 +475,30 @@ button.close-notes-button {
 }
 
 .subject-group h3.subject-heading {
-  font-size: .88rem;
-  font-weight: 700;
-  letter-spacing: .02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .84rem;
+  font-weight: 750;
+  letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--forest);
+  color: var(--math);
+}
+
+.subject-group h3.subject-heading::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.subject-group[data-subject="Fen bilimleri"] h3.subject-heading {
+  color: var(--science);
+}
+
+.subject-group[data-subject="Türkçe"] h3.subject-heading {
+  color: var(--turkish);
 }
 
 .starter-grid {
@@ -501,16 +520,28 @@ button.close-notes-button {
 
 button.starter {
   display: grid;
-  gap: 4px;
-  padding: 11px 14px;
+  gap: 5px;
+  padding: 13px 15px;
   text-align: start;
   background: var(--white);
   border-color: var(--line);
+  border-radius: 13px;
+  box-shadow: var(--shadow-xs);
 }
 
 button.starter:hover {
-  background: var(--wash);
+  background: var(--white);
   border-color: var(--forest);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.subject-group[data-subject="Fen bilimleri"] button.starter:hover {
+  border-color: var(--science);
+}
+
+.subject-group[data-subject="Türkçe"] button.starter:hover {
+  border-color: var(--turkish);
 }
 
 .starter-subject {
@@ -533,12 +564,17 @@ button.starter:hover {
 .blank-chat {
   display: grid;
   justify-items: start;
-  gap: 8px;
-  padding: clamp(20px, 5vh, 44px) clamp(4px, 1vw, 8px);
+  gap: 10px;
+  margin-top: clamp(16px, 6vh, 48px);
+  padding: clamp(20px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow-xs);
 }
 
 .blank-chat h3 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   letter-spacing: -.02em;
 }
 
@@ -547,8 +583,8 @@ button.starter:hover {
 }
 
 .blank-chat button {
-  margin-top: 4px;
-  padding-inline: 0;
+  margin-top: 2px;
+  padding-inline: 12px;
 }
 
 .transcript {
@@ -557,17 +593,29 @@ button.starter:hover {
   padding: 20px clamp(14px, 3vw, 36px);
 }
 
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .turn {
   display: grid;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
+  animation: rise-in .18s ease-out;
 }
 
 .message {
   width: fit-content;
   max-width: min(100%, 66ch);
-  border-radius: 13px;
-  padding: 10px 14px;
+  border-radius: 16px;
+  padding: 12px 16px;
   overflow-wrap: anywhere;
 }
 
@@ -577,13 +625,18 @@ button.starter:hover {
 
 .student {
   justify-self: end;
-  background: var(--wash);
+  color: white;
+  background: linear-gradient(135deg, var(--forest), var(--deep));
+  border-bottom-right-radius: 5px;
+  box-shadow: var(--shadow-sm);
   max-width: 87%;
 }
 
 .assistant {
   background: var(--white);
   border: 1px solid var(--line);
+  border-bottom-left-radius: 5px;
+  box-shadow: var(--shadow-xs);
 }
 
 .actions {
@@ -613,18 +666,20 @@ button.citation {
 
 button.hint-chip {
   min-height: 36px;
-  padding: 5px 12px;
+  padding: 5px 13px;
   font-size: .9rem;
   font-weight: 600;
   color: var(--deep);
   background: var(--wash);
   border-color: var(--line);
   border-radius: 999px;
+  box-shadow: var(--shadow-xs);
 }
 
 button.hint-chip:hover {
   background: var(--white);
   border-color: var(--forest);
+  transform: translateY(-1px);
 }
 
 .composer {
@@ -935,10 +990,30 @@ button.note-filter.is-active:hover {
   display: grid;
   align-content: start;
   gap: 10px;
-  padding: 15px 16px;
+  padding: 16px 17px;
   background: var(--white);
   border: 1px solid var(--line);
+  border-top: 3px solid var(--forest);
   border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow .16s ease, transform .16s ease;
+}
+
+.student-note-card:hover {
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.student-note-card[data-subject="Fen bilimleri"] {
+  border-top-color: var(--science);
+}
+
+.student-note-card[data-subject="Türkçe"] {
+  border-top-color: var(--turkish);
+}
+
+.student-note-card[data-subject="Genel"] {
+  border-top-color: var(--muted);
 }
 
 .student-note-meta {
@@ -951,12 +1026,27 @@ button.note-filter.is-active:hover {
 .note-subject-tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: var(--wash);
-  color: var(--forest);
+  background: var(--math-soft);
+  color: var(--math);
   font-size: .8rem;
-  font-weight: 650;
+  font-weight: 700;
+}
+
+.student-note-card[data-subject="Fen bilimleri"] .note-subject-tag {
+  background: var(--science-soft);
+  color: var(--science);
+}
+
+.student-note-card[data-subject="Türkçe"] .note-subject-tag {
+  background: var(--turkish-soft);
+  color: var(--turkish);
+}
+
+.student-note-card[data-subject="Genel"] .note-subject-tag {
+  background: var(--wash);
+  color: var(--muted);
 }
 
 .note-date {
@@ -1032,10 +1122,20 @@ button.note-delete:hover {
 .lesson-detail-card {
   display: grid;
   gap: 8px;
-  padding: 18px;
+  padding: 19px;
   background: var(--white);
   border: 1px solid var(--line);
+  border-top: 3px solid var(--forest);
   border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+}
+
+.lesson-detail-card[data-subject="Fen bilimleri"] {
+  border-top-color: var(--science);
+}
+
+.lesson-detail-card[data-subject="Türkçe"] {
+  border-top-color: var(--turkish);
 }
 
 .lesson-detail-card h3 {
@@ -1050,8 +1150,8 @@ button.note-delete:hover {
   display: grid;
   place-items: center;
   padding: clamp(12px, 3vw, 28px);
-  background: rgba(20, 48, 42, .28);
-  backdrop-filter: blur(2px);
+  background: rgba(20, 48, 42, .34);
+  backdrop-filter: blur(4px);
 }
 
 .test-card {
@@ -1060,9 +1160,10 @@ button.note-delete:hover {
   overflow-y: auto;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 20px 50px rgba(16, 57, 46, .18);
-  padding: clamp(16px, 3vw, 26px);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  padding: clamp(18px, 3vw, 28px);
+  animation: rise-in .18s ease-out;
 }
 
 .test-card-header {
@@ -1142,18 +1243,24 @@ legend {
 .option {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-height: 48px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--white);
   cursor: pointer;
+  transition: border-color .14s ease, background-color .14s ease, box-shadow .14s ease;
+}
+
+.option:hover {
+  border-color: var(--forest);
 }
 
 .option:has(:checked) {
   border-color: var(--forest);
   background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--forest);
 }
 
 .option input {
@@ -1293,5 +1400,14 @@ legend {
 
   .test-form button {
     justify-self: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }

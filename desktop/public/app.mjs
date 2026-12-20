@@ -534,6 +534,7 @@ function groupBySubject(items) {
 function renderGrouped(container, items, renderItem, gridClass) {
   const sections = groupBySubject(items).map(([subject, list]) => {
     const group = element('div', '', 'subject-group');
+    group.dataset.subject = subject;
     const grid = element('div', '', gridClass);
     grid.append(...list.map(renderItem));
     group.append(element('h3', subject, 'subject-heading'), grid);
@@ -689,6 +690,7 @@ function renderStudentNotes() {
 
   ui.studentNotesList.replaceChildren(...visibleNotes.map((note) => {
     const card = element('article', '', 'student-note-card');
+    card.dataset.subject = note.subject;
     const meta = element('div', '', 'student-note-meta');
     meta.append(
       element('span', note.subject, 'note-subject-tag'),
@@ -728,6 +730,7 @@ async function renderNotesLibrary() {
         button('+ Bu derse not ekle', () => openNoteEditor({ mode: 'create', subject: lesson.subject }), 'secondary'),
       );
       const detail = element('article', '', 'lesson-detail-card');
+      detail.dataset.subject = lesson.subject;
       detail.append(
         element('p', lesson.subject, 'eyebrow'),
         element('h3', lesson.title),
