@@ -10,7 +10,16 @@
   --forest: #0b604d;
   --deep: #084b3d;
   --focus: #a34e24;
-  font: 16px/1.55 system-ui, sans-serif;
+  --math: #0b604d;
+  --math-soft: #e6f2ec;
+  --science: #1d5f72;
+  --science-soft: #e6f2f6;
+  --turkish: #9a4923;
+  --turkish-soft: #faede6;
+  --shadow-xs: 0 1px 2px rgba(20, 48, 42, .05);
+  --shadow-sm: 0 4px 12px rgba(20, 48, 42, .07);
+  --shadow-md: 0 12px 30px rgba(16, 57, 46, .12);
+  font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -74,16 +83,21 @@ textarea {
 button {
   min-height: 44px;
   border: 1px solid var(--forest);
-  border-radius: 10px;
+  border-radius: 11px;
   padding: 8px 14px;
   color: white;
   background: var(--forest);
   font-weight: 650;
   cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
 }
 
 button:hover {
   background: var(--deep);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 button:disabled {
@@ -144,8 +158,8 @@ button.quiet:hover {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: clamp(12px, 2vw, 24px);
-  background: var(--sidebar);
+  padding: clamp(12px, 2vw, 22px);
+  background: linear-gradient(180deg, #e7f1e7 0%, #dfece0 100%);
   border-inline-end: 1px solid var(--line);
 }
 
@@ -194,8 +208,10 @@ button.quiet:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 18px;
   text-align: start;
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
 }
 
 #new-chat svg {
@@ -235,20 +251,23 @@ button.section-toggle {
   align-items: center;
   gap: 2px;
   margin-bottom: 6px;
-  background: rgba(255, 254, 251, .75);
+  background: rgba(255, 254, 251, .82);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 11px;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 
 .chat-item:hover {
   background: var(--white);
   border-color: var(--forest);
+  box-shadow: var(--shadow-xs);
 }
 
 .chat-item.is-active,
 .chat-item.is-active:hover {
-  background: var(--forest);
+  background: linear-gradient(135deg, var(--forest), var(--deep));
   border-color: var(--forest);
+  box-shadow: var(--shadow-sm);
 }
 
 button.chat-link {
@@ -343,9 +362,10 @@ button.library-button {
   align-items: center;
   gap: 8px;
   width: 100%;
-  margin-top: 9px;
-  border-top-color: var(--line);
-  border-radius: 0;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  border-radius: 10px;
   text-align: start;
 }
 
@@ -354,16 +374,18 @@ button.library-button svg {
 }
 
 button.library-button.is-active {
-  background: var(--wash);
+  background: var(--white);
   color: var(--forest);
   font-weight: 700;
+  box-shadow: var(--shadow-xs);
 }
 
 #chat-list[hidden]+button.library-button {
   margin-top: auto;
 }
 
-.mobile-only {
+.mobile-only,
+button.icon-action.mobile-only {
   display: none;
 }
 
@@ -379,7 +401,9 @@ button.library-button.is-active {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  min-height: 72px;
+  min-height: 68px;
+  background: rgba(251, 250, 245, .92);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
   padding: 10px clamp(14px, 3vw, 36px);
 }
@@ -453,11 +477,30 @@ button.close-notes-button {
 }
 
 .subject-group h3.subject-heading {
-  font-size: .88rem;
-  font-weight: 700;
-  letter-spacing: .02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .84rem;
+  font-weight: 750;
+  letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--forest);
+  color: var(--math);
+}
+
+.subject-group h3.subject-heading::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.subject-group[data-subject="Fen bilimleri"] h3.subject-heading {
+  color: var(--science);
+}
+
+.subject-group[data-subject="Türkçe"] h3.subject-heading {
+  color: var(--turkish);
 }
 
 .starter-grid {
@@ -479,16 +522,28 @@ button.close-notes-button {
 
 button.starter {
   display: grid;
-  gap: 4px;
-  padding: 11px 14px;
+  gap: 5px;
+  padding: 13px 15px;
   text-align: start;
   background: var(--white);
   border-color: var(--line);
+  border-radius: 13px;
+  box-shadow: var(--shadow-xs);
 }
 
 button.starter:hover {
-  background: var(--wash);
+  background: var(--white);
   border-color: var(--forest);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.subject-group[data-subject="Fen bilimleri"] button.starter:hover {
+  border-color: var(--science);
+}
+
+.subject-group[data-subject="Türkçe"] button.starter:hover {
+  border-color: var(--turkish);
 }
 
 .starter-subject {
@@ -511,12 +566,17 @@ button.starter:hover {
 .blank-chat {
   display: grid;
   justify-items: start;
-  gap: 8px;
-  padding: clamp(20px, 5vh, 44px) clamp(4px, 1vw, 8px);
+  gap: 10px;
+  margin-top: clamp(16px, 6vh, 48px);
+  padding: clamp(20px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow-xs);
 }
 
 .blank-chat h3 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   letter-spacing: -.02em;
 }
 
@@ -525,8 +585,8 @@ button.starter:hover {
 }
 
 .blank-chat button {
-  margin-top: 4px;
-  padding-inline: 0;
+  margin-top: 2px;
+  padding-inline: 12px;
 }
 
 .transcript {
@@ -535,17 +595,29 @@ button.starter:hover {
   padding: 20px clamp(14px, 3vw, 36px);
 }
 
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .turn {
   display: grid;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
+  animation: rise-in .18s ease-out;
 }
 
 .message {
   width: fit-content;
   max-width: min(100%, 66ch);
-  border-radius: 13px;
-  padding: 10px 14px;
+  border-radius: 16px;
+  padding: 12px 16px;
   overflow-wrap: anywhere;
 }
 
@@ -555,13 +627,18 @@ button.starter:hover {
 
 .student {
   justify-self: end;
-  background: var(--wash);
+  color: white;
+  background: linear-gradient(135deg, var(--forest), var(--deep));
+  border-bottom-right-radius: 5px;
+  box-shadow: var(--shadow-sm);
   max-width: 87%;
 }
 
 .assistant {
   background: var(--white);
   border: 1px solid var(--line);
+  border-bottom-left-radius: 5px;
+  box-shadow: var(--shadow-xs);
 }
 
 .actions {
@@ -591,26 +668,41 @@ button.citation {
 
 button.hint-chip {
   min-height: 36px;
-  padding: 5px 12px;
+  padding: 5px 13px;
   font-size: .9rem;
   font-weight: 600;
   color: var(--deep);
   background: var(--wash);
   border-color: var(--line);
   border-radius: 999px;
+  box-shadow: var(--shadow-xs);
 }
 
 button.hint-chip:hover {
   background: var(--white);
   border-color: var(--forest);
+  transform: translateY(-1px);
 }
 
 .composer {
+  padding: 8px clamp(14px, 3vw, 36px) max(14px, env(safe-area-inset-bottom));
+}
+
+.composer-box {
   display: flex;
   align-items: end;
   gap: 8px;
-  border-top: 1px solid var(--line);
-  padding: 12px clamp(14px, 3vw, 36px) max(12px, env(safe-area-inset-bottom));
+  padding: 6px 6px 6px 12px;
+  border: 1px solid #b5c7bc;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.composer-box:focus-within {
+  border-color: var(--forest);
+  box-shadow: 0 6px 18px rgba(11, 96, 77, .12);
 }
 
 input[type="text"],
@@ -619,7 +711,7 @@ textarea {
   min-height: 44px;
   padding: 9px 12px;
   border: 1px solid #93a69b;
-  border-radius: 9px;
+  border-radius: 10px;
   color: var(--ink);
   background: var(--white);
 }
@@ -632,6 +724,18 @@ textarea {
   line-height: 1.45;
 }
 
+.composer-box textarea {
+  min-height: 40px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.composer-box textarea:focus-visible {
+  outline: none;
+}
+
 textarea::placeholder {
   color: var(--muted);
 }
@@ -640,8 +744,10 @@ button.icon-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  padding: 8px 12px;
+  min-width: 44px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 11px;
   flex-shrink: 0;
 }
 
@@ -886,10 +992,30 @@ button.note-filter.is-active:hover {
   display: grid;
   align-content: start;
   gap: 10px;
-  padding: 15px 16px;
+  padding: 16px 17px;
   background: var(--white);
   border: 1px solid var(--line);
+  border-top: 3px solid var(--forest);
   border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow .16s ease, transform .16s ease;
+}
+
+.student-note-card:hover {
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.student-note-card[data-subject="Fen bilimleri"] {
+  border-top-color: var(--science);
+}
+
+.student-note-card[data-subject="Türkçe"] {
+  border-top-color: var(--turkish);
+}
+
+.student-note-card[data-subject="Genel"] {
+  border-top-color: var(--muted);
 }
 
 .student-note-meta {
@@ -902,12 +1028,27 @@ button.note-filter.is-active:hover {
 .note-subject-tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: var(--wash);
-  color: var(--forest);
+  background: var(--math-soft);
+  color: var(--math);
   font-size: .8rem;
-  font-weight: 650;
+  font-weight: 700;
+}
+
+.student-note-card[data-subject="Fen bilimleri"] .note-subject-tag {
+  background: var(--science-soft);
+  color: var(--science);
+}
+
+.student-note-card[data-subject="Türkçe"] .note-subject-tag {
+  background: var(--turkish-soft);
+  color: var(--turkish);
+}
+
+.student-note-card[data-subject="Genel"] .note-subject-tag {
+  background: var(--wash);
+  color: var(--muted);
 }
 
 .note-date {
@@ -983,10 +1124,20 @@ button.note-delete:hover {
 .lesson-detail-card {
   display: grid;
   gap: 8px;
-  padding: 18px;
+  padding: 19px;
   background: var(--white);
   border: 1px solid var(--line);
+  border-top: 3px solid var(--forest);
   border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+}
+
+.lesson-detail-card[data-subject="Fen bilimleri"] {
+  border-top-color: var(--science);
+}
+
+.lesson-detail-card[data-subject="Türkçe"] {
+  border-top-color: var(--turkish);
 }
 
 .lesson-detail-card h3 {
@@ -1001,8 +1152,8 @@ button.note-delete:hover {
   display: grid;
   place-items: center;
   padding: clamp(12px, 3vw, 28px);
-  background: rgba(20, 48, 42, .28);
-  backdrop-filter: blur(2px);
+  background: rgba(20, 48, 42, .34);
+  backdrop-filter: blur(4px);
 }
 
 .test-card {
@@ -1011,9 +1162,10 @@ button.note-delete:hover {
   overflow-y: auto;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 20px 50px rgba(16, 57, 46, .18);
-  padding: clamp(16px, 3vw, 26px);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  padding: clamp(18px, 3vw, 28px);
+  animation: rise-in .18s ease-out;
 }
 
 .test-card-header {
@@ -1093,18 +1245,24 @@ legend {
 .option {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-height: 48px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--white);
   cursor: pointer;
+  transition: border-color .14s ease, background-color .14s ease, box-shadow .14s ease;
+}
+
+.option:hover {
+  border-color: var(--forest);
 }
 
 .option:has(:checked) {
   border-color: var(--forest);
   background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--forest);
 }
 
 .option input {
@@ -1163,8 +1321,13 @@ legend {
     display: inline-block;
   }
 
+  button.icon-action.mobile-only,
   button.menu-trigger.mobile-only {
     display: inline-flex;
+  }
+
+  #close-sidebar {
+    color: var(--ink);
   }
 
   .sidebar {
@@ -1244,5 +1407,14 @@ legend {
 
   .test-form button {
     justify-self: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }

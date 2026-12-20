@@ -534,6 +534,7 @@ function groupBySubject(items) {
 function renderGrouped(container, items, renderItem, gridClass) {
   const sections = groupBySubject(items).map(([subject, list]) => {
     const group = element('div', '', 'subject-group');
+    group.dataset.subject = subject;
     const grid = element('div', '', gridClass);
     grid.append(...list.map(renderItem));
     group.append(element('h3', subject, 'subject-heading'), grid);
@@ -689,6 +690,7 @@ function renderStudentNotes() {
 
   ui.studentNotesList.replaceChildren(...visibleNotes.map((note) => {
     const card = element('article', '', 'student-note-card');
+    card.dataset.subject = note.subject;
     const meta = element('div', '', 'student-note-meta');
     meta.append(
       element('span', note.subject, 'note-subject-tag'),
@@ -728,6 +730,7 @@ async function renderNotesLibrary() {
         button('+ Bu derse not ekle', () => openNoteEditor({ mode: 'create', subject: lesson.subject }), 'secondary'),
       );
       const detail = element('article', '', 'lesson-detail-card');
+      detail.dataset.subject = lesson.subject;
       detail.append(
         element('p', lesson.subject, 'eyebrow'),
         element('h3', lesson.title),
@@ -940,9 +943,36 @@ ui.toggleChats.addEventListener('click', () => {
 
 const sidebarWidthKey = 'edubridge.sidebarWidth.v1';
 
+function minSidebarWidth() {
+  const newChat = byId('new-chat');
+  const label = newChat?.querySelector('span');
+  const labelWidth = label ? label.getBoundingClientRect().width : 0;
+  if (!labelWidth) return 190;
+  const sidebarStyle = getComputedStyle(ui.sidebar);
+  const buttonStyle = getComputedStyle(newChat);
+  const icon = newChat.querySelector('svg');
+  const pxValue = (val) => Number.parseFloat(val) || 0;
+  const sidebarChrome =
+    pxValue(sidebarStyle.paddingLeft) +
+    pxValue(sidebarStyle.paddingRight) +
+    pxValue(sidebarStyle.borderLeftWidth) +
+    pxValue(sidebarStyle.borderRightWidth);
+  const buttonChrome =
+    pxValue(buttonStyle.paddingLeft) +
+    pxValue(buttonStyle.paddingRight) +
+    pxValue(buttonStyle.borderLeftWidth) +
+    pxValue(buttonStyle.borderRightWidth);
+  const gap = pxValue(buttonStyle.columnGap) || pxValue(buttonStyle.gap);
+  const iconWidth = icon ? icon.getBoundingClientRect().width : 0;
+  return Math.ceil(sidebarChrome + buttonChrome + iconWidth + (icon ? gap : 0) + labelWidth);
+}
+
 function setSidebarWidth(px, save = true) {
   const maxAllowed = Math.min(440, Math.max(220, Math.floor(window.innerWidth * 0.45)));
-  const clamped = Math.round(Math.min(maxAllowed, Math.max(160, px)));
+  const minAllowed = Math.min(maxAllowed, minSidebarWidth());
+  const clamped = Math.round(Math.min(maxAllowed, Math.max(minAllowed, px)));
+  ui.sidebarResizer.setAttribute('aria-valuemin', String(minAllowed));
+  ui.sidebarResizer.setAttribute('aria-valuemax', String(maxAllowed));
   ui.workspace.style.setProperty('--sidebar-width', `${clamped}px`);
   ui.sidebarResizer.setAttribute('aria-valuenow', String(clamped));
   if (save) {
@@ -952,7 +982,7 @@ function setSidebarWidth(px, save = true) {
 
 try {
   const savedWidth = Number(localStorage.getItem(sidebarWidthKey));
-  if (Number.isFinite(savedWidth) && savedWidth >= 160) setSidebarWidth(savedWidth, false);
+  if (Number.isFinite(savedWidth) && savedWidth > 0) setSidebarWidth(savedWidth, false);
 } catch {}
 
 ui.sidebarResizer.addEventListener('pointerdown', (event) => {
