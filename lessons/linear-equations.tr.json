@@ -23,13 +23,13 @@
     {
       "id": "direct-proportion",
       "title": "Doğru orantı",
-      "text": "Doğru orantılı iki çokluktan biri artarken diğeri de aynı oranda artar. Doğru orantılı çoklukların birbirine oranı her zaman sabittir.",
+      "text": "Doğru orantılı iki çokluktan biri artarken diğeri de aynı oranda artar. Doğru orantılı çoklukların birbirine oranı her zaman sabittir. Örneğin 3 kalem 36 TL ise 1 kalem 12 TL, aynı kalemlerden 5 tanesi 60 TL olur.",
       "hints": ["Önce tek bir birime karşılık gelen miktarı bul, sonra istenen sayıyla çarp."],
       "answers": [
         {
           "id": "proportion-rule",
           "question": "Doğru orantı nedir?",
-          "terms": ["doğru orantı", "orantı", "sabit", "kat"],
+          "terms": ["doğru orantı", "orantı", "sabit", "kat", "kaç tl", "tanesi", "birim fiyat"],
           "text": "İki çokluğun aynı oranda artıp azalmasına ve oranlarının sabit kalmasına doğru orantı denir."
         }
       ]
