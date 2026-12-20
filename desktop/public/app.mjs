@@ -1,15 +1,22 @@
 const byId = (id) => document.getElementById(id);
 const ui = {
   workspace: byId('workspace'), sidebar: byId('sidebar'), sidebarResizer: byId('sidebar-resizer'), openSidebar: byId('open-sidebar'),
-  toggleChats: byId('toggle-chats'), chatList: byId('chat-list'), title: byId('screen-title'),
+  toggleChats: byId('toggle-chats'), chatList: byId('chat-list'), libraryButton: byId('library-button'),
+  closeNotes: byId('close-notes'), title: byId('screen-title'),
   chat: byId('chat-view'), scroll: byId('chat-scroll'), transcript: byId('transcript'),
   welcome: byId('welcome'), starterList: byId('starter-list'), composerHints: byId('composer-hints'),
   question: byId('question'), send: byId('send'), stop: byId('stop'),
+  notes: byId('notes-view'), notesScroll: byId('notes-scroll'), myNotesCount: byId('my-notes-count'),
+  newNoteButton: byId('new-note-button'), noteFilters: byId('note-filters'), noteUndo: byId('note-undo'),
+  noteForm: byId('note-form'), noteFormTitle: byId('note-form-title'), noteSubject: byId('note-subject'),
+  noteTitle: byId('note-title'), noteBody: byId('note-body'), cancelNoteButton: byId('cancel-note-button'),
+  studentNotesList: byId('student-notes-list'), notesLibraryContent: byId('notes-library-content'),
   test: byId('test-view'), testTitle: byId('test-title'), topicForm: byId('topic-form'), topic: byId('topic'),
   topicChips: byId('topic-chips'), testContent: byId('test-content'), source: byId('source-panel'),
   panelTitle: byId('panel-title'), sourceContent: byId('source-content'),
 };
 const storageKey = 'edubridge.conversations.v2';
+const notesStorageKey = 'edubridge.studentNotes.v1';
 const narrow = matchMedia('(max-width: 720px)');
 const lessonCache = new Map();
 let catalog;
@@ -21,6 +28,11 @@ let panelTrigger;
 let chatScrollTop = 0;
 let openMenuChatId = null;
 let chatsCollapsed = false;
+let notesCatalogVersion = 0;
+let selectedLessonId = null;
+let noteFilter = 'Tümü';
+let noteEditor = null;
+let deletedNoteUndo = null;
 
 function element(tag, label, className) {
   const node = document.createElement(tag);
@@ -146,7 +158,43 @@ function svgIcon(paths, filled = false) {
 }
 
 const pinPaths = ['M12 17v5', 'M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'];
+const editPaths = ['M12 20h9', 'M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z'];
 const trashPaths = ['M3 6h18', 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6', 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2', 'M10 11v6', 'M14 11v6'];
+
+const noteSubjects = ['Matematik', 'Fen bilimleri', 'Türkçe', 'Genel'];
+const noteTimeFormat = new Intl.DateTimeFormat('tr-TR', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+function restoreNotes() {
+  try {
+    const savedNotes = JSON.parse(localStorage.getItem(notesStorageKey));
+    if (!Array.isArray(savedNotes)) return [];
+    return savedNotes.filter((note) =>
+      typeof note?.id === 'string' &&
+      noteSubjects.includes(note.subject) &&
+      typeof note.title === 'string' &&
+      typeof note.content === 'string' &&
+      Number.isFinite(note.createdAt) &&
+      Number.isFinite(note.updatedAt),
+    );
+  } catch {
+    return [];
+  }
+}
+
+const studentNotes = restoreNotes();
+
+function persistNotes() {
+  try {
+    localStorage.setItem(notesStorageKey, JSON.stringify(studentNotes));
+  } catch {
+    // Keep current notes usable even when storage is disabled.
+  }
+}
 
 function togglePinConversation(chat) {
   chat.pinned = !chat.pinned;
@@ -179,13 +227,18 @@ function openConversation(chat) {
 }
 
 function showView(next) {
+  const previousView = view;
   if (view === 'chat' && next !== 'chat') chatScrollTop = ui.scroll.scrollTop;
   view = next;
   if (next !== 'chat') closeSource(false);
   render();
+  if (next === 'notes' && previousView !== 'notes') void renderNotesLibrary();
   if (next === 'chat') {
     ui.scroll.scrollTop = chatScrollTop;
     ui.question.focus();
+  } else if (next === 'notes') {
+    ui.notesScroll.scrollTop = 0;
+    ui.title.focus();
   } else {
     ui.testTitle.focus();
   }
@@ -215,7 +268,8 @@ function renderSidebar() {
   const ordered = chatsCollapsed ? pinned : [...pinned, ...unpinned];
   ui.chatList.hidden = ordered.length === 0 && chatsCollapsed;
   ui.chatList.replaceChildren(...ordered.map((chat) => {
-    const row = element('div', '', chat === active ? 'chat-item is-active' : 'chat-item');
+    const isCurrentChat = chat === active && view !== 'notes';
+    const row = element('div', '', isCurrentChat ? 'chat-item is-active' : 'chat-item');
     const entry = button('', () => {
       openMenuChatId = null;
       openConversation(chat);
@@ -226,7 +280,7 @@ function renderSidebar() {
       entry.append(pinMark);
     }
     entry.append(element('span', getTitle(chat), 'chat-title'));
-    if (chat === active) entry.setAttribute('aria-current', 'true');
+    if (isCurrentChat) entry.setAttribute('aria-current', 'true');
     const menuBtn = element('button', '⋯', 'quiet chat-menu-toggle');
     menuBtn.type = 'button';
     menuBtn.setAttribute('aria-label', `${getTitle(chat)} seçenekleri`);
@@ -317,18 +371,28 @@ function renderComposerHints() {
 
 function render({ follow = false } = {}) {
   const showingChat = view === 'chat';
+  const showingNotes = view === 'notes';
+  const showingTest = !showingChat && !showingNotes;
   const generatingChat = pending?.kind === 'chat';
-  ui.title.textContent = getTitle(active);
+  ui.title.textContent = showingNotes ? 'Ders notları' : getTitle(active);
   ui.testTitle.textContent = view === 'result' ? 'Test sonucu' : 'Test';
-  document.title = 'EduBridge | ' + (showingChat ? ui.title.textContent : ui.testTitle.textContent);
-  ui.chat.hidden = false;
-  ui.test.hidden = showingChat;
+  document.title = 'EduBridge | ' + (showingNotes ? 'Ders notları' : showingChat ? ui.title.textContent : ui.testTitle.textContent);
+  ui.chat.hidden = showingNotes;
+  ui.notes.hidden = !showingNotes;
+  ui.test.hidden = !showingTest;
+  ui.closeNotes.hidden = !showingNotes;
+  ui.libraryButton.classList.toggle('is-active', showingNotes);
+  ui.libraryButton.setAttribute('aria-pressed', String(showingNotes));
   ui.send.hidden = generatingChat;
   ui.stop.hidden = !generatingChat;
   renderSidebar();
-  renderConversation(follow || generatingChat);
-  renderComposerHints();
-  if (!showingChat) renderTest();
+  if (showingNotes) {
+    renderStudentNotes();
+  } else {
+    renderConversation(follow || generatingChat);
+    renderComposerHints();
+    if (showingTest) renderTest();
+  }
 }
 
 async function ask(turn) {
@@ -460,48 +524,242 @@ function renderGrouped(container, items, renderItem, gridClass) {
   container.replaceChildren(...sections);
 }
 
-async function openLibrary(trigger) {
-  showSidebar(false);
-  if (trigger === byId('library-button') && !ui.source.hidden && ui.panelTitle.textContent === 'Ders notları') {
-    closeSource();
+function openNoteEditor({ mode = 'create', note = null, subject = 'Matematik' } = {}) {
+  const nextSubject = note?.subject ?? (noteSubjects.includes(subject) ? subject : 'Genel');
+  noteEditor = {
+    mode,
+    id: note?.id ?? null,
+    subject: nextSubject,
+    title: note?.title ?? '',
+    content: note?.content ?? '',
+  };
+  ui.noteFormTitle.textContent = mode === 'edit' ? 'Notu düzenle' : 'Yeni not ekle';
+  ui.noteSubject.value = noteEditor.subject;
+  ui.noteTitle.value = noteEditor.title;
+  ui.noteBody.value = noteEditor.content;
+  renderStudentNotes();
+  ui.noteForm.scrollIntoView({ block: 'nearest' });
+  ui.noteTitle.focus();
+}
+
+function closeNoteEditor() {
+  noteEditor = null;
+  ui.noteForm.reset();
+  renderStudentNotes();
+}
+
+function saveNoteForm(event) {
+  event.preventDefault();
+  const subject = noteSubjects.includes(ui.noteSubject.value) ? ui.noteSubject.value : 'Genel';
+  const title = ui.noteTitle.value.trim();
+  const content = ui.noteBody.value.trim();
+  if (!title) {
+    ui.noteTitle.value = '';
+    ui.noteTitle.reportValidity();
+    ui.noteTitle.focus();
     return;
   }
-  const version = openPanel('Ders notları', narrow.matches ? ui.openSidebar : trigger);
+  if (!content) {
+    ui.noteBody.value = '';
+    ui.noteBody.reportValidity();
+    ui.noteBody.focus();
+    return;
+  }
+  const now = Date.now();
+  if (noteEditor?.mode === 'edit' && noteEditor.id) {
+    const target = studentNotes.find((note) => note.id === noteEditor.id);
+    if (target) {
+      target.subject = subject;
+      target.title = title;
+      target.content = content;
+      target.updatedAt = now;
+    }
+  } else {
+    studentNotes.unshift({
+      id: crypto.randomUUID(),
+      subject,
+      title,
+      content,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  if (noteFilter !== 'Tümü' && noteFilter !== subject) noteFilter = 'Tümü';
+  deletedNoteUndo = null;
+  noteEditor = null;
+  ui.noteForm.reset();
+  persistNotes();
+  renderStudentNotes();
+}
+
+function deleteStudentNote(note) {
+  const index = studentNotes.indexOf(note);
+  if (index < 0) return;
+  studentNotes.splice(index, 1);
+  deletedNoteUndo = { note, index };
+  if (noteEditor?.id === note.id) {
+    noteEditor = null;
+    ui.noteForm.reset();
+  }
+  persistNotes();
+  renderStudentNotes();
+}
+
+function undoDeleteNote() {
+  if (!deletedNoteUndo) return;
+  const { note, index } = deletedNoteUndo;
+  studentNotes.splice(Math.min(index, studentNotes.length), 0, note);
+  deletedNoteUndo = null;
+  persistNotes();
+  renderStudentNotes();
+}
+
+function renderStudentNotes() {
+  ui.myNotesCount.textContent = studentNotes.length
+    ? `${studentNotes.length} kayıtlı not`
+    : 'Henüz kendi notun yok.';
+
+  if (studentNotes.length > 0) {
+    const activeSubjects = new Set(studentNotes.map((note) => note.subject));
+    const filterOptions = ['Tümü', ...noteSubjects.filter((subject) => activeSubjects.has(subject) || subject === noteFilter)];
+    ui.noteFilters.replaceChildren(...filterOptions.map((subject) => {
+      const chip = button(subject, () => {
+        noteFilter = subject;
+        renderStudentNotes();
+      }, subject === noteFilter ? 'secondary note-filter is-active' : 'secondary note-filter');
+      chip.setAttribute('aria-pressed', String(subject === noteFilter));
+      return chip;
+    }));
+    ui.noteFilters.hidden = false;
+  } else {
+    noteFilter = 'Tümü';
+    ui.noteFilters.replaceChildren();
+    ui.noteFilters.hidden = true;
+  }
+
+  if (deletedNoteUndo) {
+    const dismissBtn = button('×', () => {
+      deletedNoteUndo = null;
+      renderStudentNotes();
+    }, 'quiet');
+    dismissBtn.setAttribute('aria-label', 'Bildirimi kapat');
+    ui.noteUndo.replaceChildren(
+      element('span', `“${deletedNoteUndo.note.title}” silindi.`),
+      button('Geri al', undoDeleteNote, 'secondary'),
+      dismissBtn,
+    );
+    ui.noteUndo.hidden = false;
+  } else {
+    ui.noteUndo.replaceChildren();
+    ui.noteUndo.hidden = true;
+  }
+
+  ui.noteForm.hidden = !noteEditor;
+
+  const visibleNotes = studentNotes
+    .filter((note) => noteFilter === 'Tümü' || note.subject === noteFilter)
+    .slice()
+    .sort((first, second) => second.updatedAt - first.updatedAt);
+
+  if (!visibleNotes.length) {
+    const emptyMessage = studentNotes.length === 0
+      ? 'Henüz kendi notunu eklemedin. Önemli gördüğün bilgileri kaydetmek için “Yeni not” düğmesini kullanabilirsin.'
+      : `${noteFilter} için kayıtlı not yok.`;
+    ui.studentNotesList.replaceChildren(element('p', emptyMessage, 'notes-empty'));
+    return;
+  }
+
+  ui.studentNotesList.replaceChildren(...visibleNotes.map((note) => {
+    const card = element('article', '', 'student-note-card');
+    const meta = element('div', '', 'student-note-meta');
+    meta.append(
+      element('span', note.subject, 'note-subject-tag'),
+      element('span', noteTimeFormat.format(new Date(note.updatedAt)), 'note-date'),
+    );
+
+    const actions = element('div', '', 'student-note-actions');
+    const editBtn = button('', () => openNoteEditor({ mode: 'edit', note }), 'quiet note-action');
+    editBtn.append(svgIcon(editPaths), element('span', 'Düzenle'));
+    const delBtn = button('', () => deleteStudentNote(note), 'quiet note-action note-delete');
+    delBtn.append(svgIcon(trashPaths), element('span', 'Sil'));
+    actions.append(editBtn, delBtn);
+    meta.append(actions);
+
+    card.append(
+      meta,
+      element('h3', note.title, 'student-note-title'),
+      element('p', note.content, 'student-note-body'),
+    );
+    return card;
+  }));
+}
+
+async function renderNotesLibrary() {
+  const version = ++notesCatalogVersion;
+  if (selectedLessonId) {
+    ui.notesLibraryContent.replaceChildren(element('p', 'Açılıyor…', 'status'));
+    try {
+      const lesson = await fetchLesson(selectedLessonId);
+      if (version !== notesCatalogVersion || view !== 'notes') return;
+      const bar = element('div', '', 'lesson-detail-bar');
+      bar.append(
+        button('← Tüm ders kaynakları', () => {
+          selectedLessonId = null;
+          void renderNotesLibrary();
+        }, 'quiet'),
+        button('+ Bu derse not ekle', () => openNoteEditor({ mode: 'create', subject: lesson.subject }), 'secondary'),
+      );
+      const detail = element('article', '', 'lesson-detail-card');
+      detail.append(
+        element('p', lesson.subject, 'eyebrow'),
+        element('h3', lesson.title),
+        ...lesson.sections.map((section) => {
+          const note = element('details', '', 'note');
+          note.append(element('summary', section.title), element('p', section.text));
+          return note;
+        }),
+      );
+      ui.notesLibraryContent.replaceChildren(bar, detail);
+    } catch {
+      if (version === notesCatalogVersion) ui.notesLibraryContent.replaceChildren(element('p', 'Ders paketi açılamadı.'));
+    }
+    return;
+  }
+
   try {
     if (!catalog) {
+      ui.notesLibraryContent.replaceChildren(element('p', 'Yükleniyor…', 'status'));
       const response = await fetch('/api/lessons');
       if (!response.ok) throw new Error('Could not load lesson catalog.');
       catalog = await response.json();
     }
-    if (version !== panelVersion) return;
+    if (version !== notesCatalogVersion || view !== 'notes') return;
     if (!catalog.length) {
-      ui.sourceContent.replaceChildren(element('p', 'Bu cihazda ders paketi yok.'));
+      ui.notesLibraryContent.replaceChildren(element('p', 'Bu cihazda ders paketi yok.', 'status'));
       return;
     }
-    renderGrouped(ui.sourceContent, catalog, (lesson) =>
-      button(lesson.title, (entry) => openLesson(lesson, entry), 'secondary library-entry'), 'library-list');
+    renderGrouped(ui.notesLibraryContent, catalog, (lesson) =>
+      button(lesson.title, () => {
+        selectedLessonId = lesson.id;
+        void renderNotesLibrary();
+      }, 'secondary library-entry'), 'library-list');
   } catch {
-    if (version === panelVersion) ui.sourceContent.replaceChildren(element('p', 'Ders listesi açılamadı.'));
+    if (version === notesCatalogVersion) ui.notesLibraryContent.replaceChildren(element('p', 'Ders listesi açılamadı.'));
   }
 }
 
-async function openLesson(summary, trigger) {
-  const version = openPanel(summary.title, trigger);
-  try {
-    const lesson = await fetchLesson(summary.id);
-    if (version !== panelVersion) return;
-    const notes = lesson.sections.map((section) => {
-      const note = element('details', '', 'note');
-      note.append(element('summary', section.title), element('p', section.text));
-      return note;
-    });
-    const { answered, correct } = readProgress(lesson.id);
-    const progress = answered ? 'Bu cihazda ' + answered + ' sorudan ' + correct + ' doğru.' : 'Henüz puanlanan soru yok.';
-    ui.sourceContent.replaceChildren(button('Tüm dersler', (entry) => openLibrary(entry), 'quiet'),
-      element('p', progress, 'status'), ...notes);
-  } catch {
-    if (version === panelVersion) ui.sourceContent.replaceChildren(element('p', 'Ders paketi açılamadı.'));
+async function openLibrary(trigger) {
+  showSidebar(false);
+  if (trigger === ui.libraryButton && view === 'notes') {
+    showView('chat');
+    return;
   }
+  selectedLessonId = null;
+  if (view === 'notes') {
+    void renderNotesLibrary();
+    return;
+  }
+  showView('notes');
 }
 
 function startGeneratedTest(topic, source) {
@@ -712,8 +970,12 @@ ui.sidebarResizer.addEventListener('keydown', (event) => {
   setSidebarWidth(ui.sidebar.getBoundingClientRect().width + delta, true);
 });
 byId('close-source').addEventListener('click', () => closeSource());
-byId('library-button').addEventListener('click', (event) => void openLibrary(event.currentTarget));
+ui.closeNotes.addEventListener('click', () => showView('chat'));
+ui.libraryButton.addEventListener('click', (event) => void openLibrary(event.currentTarget));
 byId('welcome-library').addEventListener('click', (event) => void openLibrary(event.currentTarget));
+ui.newNoteButton.addEventListener('click', () => openNoteEditor({ mode: 'create' }));
+ui.noteForm.addEventListener('submit', saveNoteForm);
+ui.cancelNoteButton.addEventListener('click', closeNoteEditor);
 
 async function loadStarters() {
   try {
@@ -786,6 +1048,10 @@ document.addEventListener('keydown', (event) => {
   if (openMenuChatId) {
     openMenuChatId = null;
     renderSidebar();
+  } else if (view === 'notes' && noteEditor) {
+    closeNoteEditor();
+  } else if (view === 'notes') {
+    showView('chat');
   } else if (view !== 'chat') {
     cancelPending();
     showView('chat');

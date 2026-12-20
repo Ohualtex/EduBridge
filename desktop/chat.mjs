@@ -88,7 +88,8 @@ function supportedQuote(quote, section) {
 
 function cleanOption(option, max) {
   if (typeof option !== 'string') return '';
-  return boundedText(option.replace(/^\s*(?:[A-Da-d]|[1-4])\s*[).:\-]\s+/u, ''), max);
+  const trimmed = option.replace(/^\s*(?:[A-Da-d]|[1-4])\s*[).:\-]\s+/u, '').trim();
+  return trimmed.length >= 1 && trimmed.length <= max ? trimmed : '';
 }
 
 function sourceMaterial(sources) {
@@ -190,7 +191,7 @@ export async function generateTestQuestion(input, config) {
         messages: [
           {
             role: 'system',
-            content: `${tutor} Bir çoktan seçmeli soru yaz. prompt alanı gerçek bir soru, options üç farklı kısa seçenek, answer doğru seçeneğin sıfırdan başlayan numarası, reason tek cümlelik gerekçe, quote doğru cevabı destekleyen ders notundan aynen alınan bir cümle olsun.\nDers notu: ${section.text}`,
+            content: `${tutor} Tek başına anlaşılır bir çoktan seçmeli soru yaz; verilmeyen bir şekle veya parçaya gönderme yapma. prompt alanı gerçek bir soru, options üç farklı kısa seçenek, answer doğru seçeneğin sıfırdan başlayan numarası, reason tek cümlelik gerekçe, quote doğru cevabı destekleyen ders notundan aynen alınan bir cümle olsun.\nDers notu: ${section.text}`,
           },
           { role: 'user', content: JSON.stringify({ topic, previousQuestion }) + '\nAynı soru tekrar yazılmasın.' },
         ],

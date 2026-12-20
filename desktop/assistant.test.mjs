@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { askQuestion, getFeedback } from './assistant.mjs';
 import { chatReply, explainTestAnswer, generateTestQuestion } from './chat.mjs';
@@ -256,4 +257,73 @@ test('retries explainTestAnswer once when the first explanation fails quote vali
   }, localModel);
   assert.equal(calls, 2);
   assert.equal(res.kind, 'answer');
+});
+
+test('allows single-character numeric options in generated test questions', async (context) => {
+  stubModel(context, () => ({
+    prompt: 'Tabanları aynı üslü ifadeler çarpılırken 2 üssü 3 ile 2 üssü 2’nin yeni üssü kaç olur?',
+    options: ['A) 5', 'B) 6', 'C) 8'],
+    answer: 0,
+    reason: 'Üsler toplanır: 3 + 2 = 5.',
+    quote: 'Tabanları aynı olan üslü ifadeler çarpılırken üsler toplanır ve ortak tabana üs olarak yazılır.',
+  }));
+  const res = await generateTestQuestion({ topic: 'Üslü ifadeler' }, localModel);
+  assert.equal(res.kind, 'question');
+  assert.deepEqual(res.question.options, ['5', '6', '8']);
+});
+
+test('routes every lesson exampleQuestion to its own lesson and grades all multiple-choice lessons', async (context) => {
+  assert.equal(lessonCatalog.length, 24);
+  for (const meta of lessonCatalog) {
+    const lesson = getLesson(meta.id);
+    if (lesson.practice.type === 'multiple-choice') {
+      const [practice] = createPractice(lesson);
+      const graded = gradePractice(lesson, { ...practice.attempt, answer: practice.options[0].value });
+      assert.equal(typeof graded.correct, 'boolean', `Expected grading result for ${meta.id}`);
+    }
+    let routedToOwn = false;
+    context.mock.method(globalThis, 'fetch', async (_url, options) => {
+      const { messages } = JSON.parse(options.body);
+      const match = messages[0].content.match(/Ders kaynakları: (\[.*\])/);
+      assert.ok(match, `Expected grounded sources for ${meta.id} (${meta.exampleQuestion})`);
+      const candidates = JSON.parse(match[1]);
+      const own = candidates.find((entry) => entry.id.startsWith(`${meta.id}/`));
+      assert.ok(own, `Expected ${meta.id} in candidates for "${meta.exampleQuestion}", got ${candidates.map((c) => c.id)}`);
+      routedToOwn = true;
+      const [, sectionId] = own.id.split('/');
+      const section = lesson.sections.find(({ id }) => id === sectionId);
+      return Response.json({
+        choices: [{
+          finish_reason: 'stop',
+          message: { content: JSON.stringify({ answer: 'Örnek yanıt.', source: own.id, quote: section.text.slice(0, 48) }) },
+        }],
+      });
+    });
+    const reply = await chatReply({ question: meta.exampleQuestion }, localModel);
+    assert.equal(reply.kind, 'answer');
+    assert.equal(reply.source?.lessonId, meta.id);
+    if (meta.id !== 'fraction-comparisons') assert.equal(routedToOwn, true);
+  }
+});
+
+test('rejects malformed chat, quiz, and feedback inputs before calling the model', async () => {
+  assert.equal((await chatReply({ question: ' ' }, offline)).kind, 'invalid');
+  assert.equal((await generateTestQuestion({ topic: 'a' }, offline)).kind, 'invalid');
+  assert.equal((await explainTestAnswer({
+    source: shadow,
+    question: 'Soru?',
+    chosen: 'Aynı',
+    expected: 'aynı',
+  }, offline)).kind, 'invalid');
+});
+
+test('keeps index.html IDs aligned with app.mjs and avoids duplicate IDs', async () => {
+  const html = await readFile(new URL('./public/index.html', import.meta.url), 'utf8');
+  const app = await readFile(new URL('./public/app.mjs', import.meta.url), 'utf8');
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  const htmlIds = new Set(ids);
+  for (const match of app.matchAll(/byId\(['"]([^'"]+)['"]\)/g)) {
+    assert.ok(htmlIds.has(match[1]), `Missing #${match[1]} in index.html`);
+  }
 });
