@@ -73,10 +73,19 @@ button.secondary:hover, button.quiet:hover { background: var(--wash); }
 #new-chat { margin-top: 20px; text-align: start; }
 .sidebar h2 { margin: 26px 0 9px; color: var(--muted); font-size: .95rem; }
 #chat-list { flex: 1; min-height: 0; overflow-y: auto; padding: 3px; }
-button.chat-link {
-  display: block;
-  width: 100%;
+.chat-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
   margin-bottom: 5px;
+  border-radius: 10px;
+}
+.chat-item:hover { background: var(--white); }
+.chat-item.is-active { background: var(--forest); }
+button.chat-link {
+  flex: 1;
+  min-width: 0;
   text-align: start;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -85,8 +94,38 @@ button.chat-link {
   background: transparent;
   border-color: transparent;
 }
-button.chat-link:hover { background: var(--white); }
-button.chat-link[aria-current] { color: white; background: var(--forest); }
+.chat-item.is-active button.chat-link,
+.chat-item.is-active button.chat-menu-toggle { color: white; }
+.chat-item.is-active button.chat-link:hover,
+.chat-item.is-active button.chat-menu-toggle:hover { background: rgba(255, 255, 255, .14); }
+button.chat-menu-toggle {
+  min-width: 36px;
+  min-height: 40px;
+  padding: 4px 8px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.chat-menu {
+  position: absolute;
+  top: calc(100% + 2px);
+  inset-inline-end: 0;
+  z-index: 15;
+  min-width: 140px;
+  padding: 4px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(16, 57, 46, .14);
+}
+button.chat-delete {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  text-align: start;
+  color: #9b2c2c;
+}
+button.chat-delete:hover { background: #fbeaea; }
 button.library-button {
   margin-top: 9px;
   border-top-color: var(--line);

@@ -19,6 +19,7 @@ let topicDraft = '';
 let panelVersion = 0;
 let panelTrigger;
 let chatScrollTop = 0;
+let openMenuChatId = null;
 
 function element(tag, label, className) {
   const node = document.createElement(tag);
@@ -149,11 +150,56 @@ function showView(next) {
   }
 }
 
+function deleteConversation(chat) {
+  openMenuChatId = null;
+  const index = conversations.indexOf(chat);
+  if (index >= 0) conversations.splice(index, 1);
+  if (chat === active) {
+    cancelPending();
+    closeSource(false);
+    active = conversations[index] ?? conversations[index - 1] ?? newConversation();
+    topicDraft = '';
+    chatScrollTop = 0;
+    view = 'chat';
+    ui.question.value = active.draft;
+  }
+  persist();
+  render({ follow: true });
+}
+
 function renderSidebar() {
   ui.chatList.replaceChildren(...conversations.map((chat) => {
-    const entry = button(getTitle(chat), () => openConversation(chat), 'chat-link');
+    const row = element('div', '', chat === active ? 'chat-item is-active' : 'chat-item');
+    const entry = button(getTitle(chat), () => {
+      openMenuChatId = null;
+      openConversation(chat);
+    }, 'chat-link');
     if (chat === active) entry.setAttribute('aria-current', 'true');
-    return entry;
+    const menuBtn = element('button', '⋯', 'quiet chat-menu-toggle');
+    menuBtn.type = 'button';
+    menuBtn.setAttribute('aria-label', `${getTitle(chat)} seçenekleri`);
+    menuBtn.setAttribute('aria-haspopup', 'menu');
+    menuBtn.setAttribute('aria-expanded', String(openMenuChatId === chat.id));
+    menuBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openMenuChatId = openMenuChatId === chat.id ? null : chat.id;
+      renderSidebar();
+    });
+    row.append(entry, menuBtn);
+    if (openMenuChatId === chat.id) {
+      const menu = element('div', '', 'chat-menu');
+      menu.setAttribute('role', 'menu');
+      const del = element('button', 'Sohbeti sil', 'quiet chat-delete');
+      del.type = 'button';
+      del.setAttribute('role', 'menuitem');
+      del.addEventListener('click', (event) => {
+        event.stopPropagation();
+        deleteConversation(chat);
+      });
+      menu.append(del);
+      row.append(menu);
+    }
+    return row;
   }));
 }
 
@@ -619,9 +665,18 @@ ui.topicForm.addEventListener('submit', (event) => {
   startGeneratedTest(topic);
 });
 ui.topic.addEventListener('input', () => { topicDraft = ui.topic.value; });
+document.addEventListener('click', (event) => {
+  if (openMenuChatId && !event.target.closest('.chat-menu, .chat-menu-toggle')) {
+    openMenuChatId = null;
+    renderSidebar();
+  }
+});
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
-  if (view !== 'chat') {
+  if (openMenuChatId) {
+    openMenuChatId = null;
+    renderSidebar();
+  } else if (view !== 'chat') {
     cancelPending();
     showView('chat');
   } else if (!ui.source.hidden) closeSource();
