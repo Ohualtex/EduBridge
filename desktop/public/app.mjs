@@ -48,8 +48,8 @@ function button(label, action, className = 'secondary') {
   return node;
 }
 
-function newConversation() {
-  return { id: crypto.randomUUID(), draft: '', turns: [], test: null, pinned: false };
+function newConversation({ blank = false } = {}) {
+  return { id: crypto.randomUUID(), draft: '', turns: [], test: null, pinned: false, blank };
 }
 
 function restore() {
@@ -211,7 +211,7 @@ function resizeQuestionInput() {
   ui.question.style.overflowY = ui.question.scrollHeight > maxHeight ? 'auto' : 'hidden';
 }
 
-function openConversation(chat) {
+function openConversation(chat, { focusInput = false } = {}) {
   cancelPending();
   closeSource(false);
   active = chat;
@@ -223,7 +223,7 @@ function openConversation(chat) {
   showSidebar(false);
   persist();
   render({ follow: true });
-  ui.title.focus();
+  (focusInput ? ui.question : ui.title).focus();
 }
 
 function showView(next) {
@@ -324,7 +324,25 @@ function sourceButton(source) {
 }
 
 function renderConversation(follow) {
-  ui.welcome.hidden = active.turns.length !== 0;
+  const showWelcome = active.turns.length === 0 && !active.blank;
+  ui.welcome.hidden = !showWelcome;
+  if (active.turns.length === 0) {
+    if (active.blank) {
+      const empty = element('div', '', 'blank-chat');
+      empty.append(
+        element('h3', 'Yeni sohbet'),
+        element('p', 'Aşağıdaki kutuya istediğin ders sorusunu yazabilirsin.'),
+        button('Örnek soruları göster', () => {
+          active.blank = false;
+          render();
+        }, 'quiet'),
+      );
+      ui.transcript.replaceChildren(empty);
+    } else {
+      ui.transcript.replaceChildren();
+    }
+    return;
+  }
   const turns = active.turns.map((turn, index) => {
     const item = element('div', '', 'turn');
     const user = element('p', turn.question, 'message student');
@@ -908,7 +926,7 @@ function renderResult(test) {
   });
 }
 
-byId('new-chat').addEventListener('click', () => openConversation(newConversation()));
+byId('new-chat').addEventListener('click', () => openConversation(newConversation({ blank: true }), { focusInput: true }));
 ui.openSidebar.addEventListener('click', () => showSidebar(true));
 byId('close-sidebar').addEventListener('click', () => {
   showSidebar(false);

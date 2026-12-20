@@ -48,7 +48,9 @@
   background-clip: padding-box;
 }
 
+html,
 body {
+  height: 100%;
   margin: 0;
 }
 
@@ -504,6 +506,27 @@ button.starter:hover {
 .general-note {
   font-size: .86rem;
   color: var(--muted);
+}
+
+.blank-chat {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: clamp(20px, 5vh, 44px) clamp(4px, 1vw, 8px);
+}
+
+.blank-chat h3 {
+  font-size: 1.2rem;
+  letter-spacing: -.02em;
+}
+
+.blank-chat p {
+  color: var(--muted);
+}
+
+.blank-chat button {
+  margin-top: 4px;
+  padding-inline: 0;
 }
 
 .transcript {
@@ -1129,6 +1152,7 @@ legend {
   .shell,
   .shell:has(.source-panel:not([hidden])) {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
 
   .sidebar-resizer {
@@ -1137,6 +1161,10 @@ legend {
 
   .mobile-only {
     display: inline-block;
+  }
+
+  button.menu-trigger.mobile-only {
+    display: inline-flex;
   }
 
   .sidebar {
@@ -1186,6 +1214,11 @@ legend {
     margin-inline-start: auto;
     order: 2;
     min-width: 44px;
+    min-height: 40px;
+    padding: 6px 10px;
+    background: var(--white);
+    color: var(--forest);
+    border-color: var(--line);
   }
 
   .topbar:has(#close-notes:not([hidden])) #open-sidebar {
