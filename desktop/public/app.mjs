@@ -651,7 +651,6 @@ ui.toggleChats.addEventListener('click', () => {
   const expanded = ui.toggleChats.getAttribute('aria-expanded') === 'true';
   ui.toggleChats.setAttribute('aria-expanded', String(!expanded));
   ui.chatList.hidden = expanded;
-  ui.toggleChats.querySelector('.chevron').textContent = expanded ? '▸' : '▾';
 });
 byId('close-source').addEventListener('click', () => closeSource());
 byId('library-button').addEventListener('click', (event) => void openLibrary(event.currentTarget));
