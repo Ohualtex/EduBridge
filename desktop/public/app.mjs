@@ -325,6 +325,35 @@ function recordAnswer(lessonId, correct) {
   }
 }
 
+const subjectOrder = ['Matematik', 'Fen bilimleri', 'Türkçe'];
+
+function groupBySubject(items) {
+  const groups = new Map();
+  for (const subject of subjectOrder) groups.set(subject, []);
+  for (const item of items) {
+    const list = groups.get(item.subject) ?? [];
+    list.push(item);
+    groups.set(item.subject, list);
+  }
+  return [...groups.entries()]
+    .filter(([, list]) => list.length > 0)
+    .map(([subject, list]) => [
+      subject,
+      list.slice().sort((first, second) => first.title.localeCompare(second.title, 'tr')),
+    ]);
+}
+
+function renderGrouped(container, items, renderItem, gridClass) {
+  const sections = groupBySubject(items).map(([subject, list]) => {
+    const group = element('div', '', 'subject-group');
+    const grid = element('div', '', gridClass);
+    grid.append(...list.map(renderItem));
+    group.append(element('h3', subject, 'subject-heading'), grid);
+    return group;
+  });
+  container.replaceChildren(...sections);
+}
+
 async function openLibrary(trigger) {
   showSidebar(false);
   const version = openPanel('Ders notları', narrow.matches ? ui.openSidebar : trigger);
@@ -335,9 +364,12 @@ async function openLibrary(trigger) {
       catalog = await response.json();
     }
     if (version !== panelVersion) return;
-    ui.sourceContent.replaceChildren(...catalog.map((lesson) =>
-      button(lesson.subject + ' · ' + lesson.title, (entry) => openLesson(lesson, entry), 'secondary library-entry')));
-    if (!catalog.length) ui.sourceContent.append(element('p', 'Bu cihazda ders paketi yok.'));
+    if (!catalog.length) {
+      ui.sourceContent.replaceChildren(element('p', 'Bu cihazda ders paketi yok.'));
+      return;
+    }
+    renderGrouped(ui.sourceContent, catalog, (lesson) =>
+      button(lesson.title, (entry) => openLesson(lesson, entry), 'secondary library-entry'), 'library-list');
   } catch {
     if (version === panelVersion) ui.sourceContent.replaceChildren(element('p', 'Ders listesi açılamadı.'));
   }
@@ -397,11 +429,11 @@ function renderTest() {
   ui.testContent.replaceChildren();
   if (view === 'topic') {
     if (catalog?.length) {
-      ui.topicChips.replaceChildren(...catalog.map((lesson) =>
+      renderGrouped(ui.topicChips, catalog, (lesson) =>
         button(lesson.title, () => {
           topicDraft = '';
           startGeneratedTest(lesson.title, { lessonId: lesson.id });
-        }, 'secondary topic-chip')));
+        }, 'secondary topic-chip'), 'topic-chip-row');
     }
     return;
   }
@@ -525,11 +557,11 @@ async function loadStarters() {
       if (!response.ok) return;
       catalog = await response.json();
     }
-    ui.starterList.replaceChildren(...catalog.map((lesson) => {
+    renderGrouped(ui.starterList, catalog, (lesson) => {
       const card = element('button', '', 'secondary starter');
       card.type = 'button';
       card.append(
-        element('span', lesson.subject + ' · ' + lesson.title, 'starter-subject'),
+        element('span', lesson.title, 'starter-subject'),
         element('span', lesson.exampleQuestion, 'starter-question'),
       );
       card.addEventListener('click', () => {
@@ -539,7 +571,7 @@ async function loadStarters() {
         ui.question.form.requestSubmit();
       });
       return card;
-    }));
+    }, 'starter-grid');
   } catch {
     // Keep the welcome view usable even if the lesson list fails to load.
   }

@@ -130,7 +130,18 @@ button.library-button {
 .welcome { padding: clamp(24px, 6vh, 68px) clamp(16px, 4vw, 48px) 24px; }
 .welcome h2 { font-size: clamp(1.35rem, 4vw, 2.3rem); letter-spacing: -.04em; line-height: 1.1; margin-bottom: 8px; }
 .welcome-note { color: var(--muted); margin-bottom: 18px; }
-.starters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.starters { display: grid; gap: 18px; margin-bottom: 14px; }
+.subject-group { display: grid; gap: 8px; }
+.subject-group h3.subject-heading {
+  font-size: .88rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+.starter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+.library-list { display: grid; gap: 8px; }
+.topic-chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
 button.starter {
   display: grid;
   gap: 4px;
@@ -249,7 +260,7 @@ button.library-entry { background: var(--white); text-align: start; }
 }
 .test-card-header h2 { font-size: 1.2rem; }
 .topic-form, .test-form { display: grid; gap: 14px; }
-.topic-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.topic-chips { display: grid; gap: 12px; }
 button.topic-chip { min-height: 36px; padding: 6px 11px; font-size: .88rem; background: var(--white); }
 .topic-form label { font-weight: 650; }
 .topic-form button, .test-form button { justify-self: start; }
