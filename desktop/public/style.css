@@ -383,7 +383,8 @@ button.library-button.is-active {
   margin-top: auto;
 }
 
-.mobile-only {
+.mobile-only,
+button.icon-action.mobile-only {
   display: none;
 }
 
@@ -1319,8 +1320,13 @@ legend {
     display: inline-block;
   }
 
+  button.icon-action.mobile-only,
   button.menu-trigger.mobile-only {
     display: inline-flex;
+  }
+
+  #close-sidebar {
+    color: var(--ink);
   }
 
   .sidebar {
