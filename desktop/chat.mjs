@@ -173,8 +173,11 @@ export async function generateTestQuestion(input, config) {
   const source = input.source ? findSource(input.source) : rankSources(topic)[0];
   if (!source) return insufficient;
   const { lesson, section } = source;
-  const temperatures = input.retry === true ? [0.25] : [0, 0.25];
-  for (const temperature of temperatures) {
+  const attempts = input.retry === true
+    ? [{ temperature: 0.25, repeatPenalty: 1.12 }, { temperature: 0.4, repeatPenalty: 1.15 }]
+    : [{ temperature: 0 }, { temperature: 0.25, repeatPenalty: 1.12 }];
+  const topicIsQuestion = topic.endsWith('?');
+  for (const { temperature, repeatPenalty } of attempts) {
     let result;
     try {
       result = await requestModelJson({
@@ -189,6 +192,7 @@ export async function generateTestQuestion(input, config) {
         schema: questionSchema,
         maxTokens: 512,
         temperature,
+        repeatPenalty,
       });
     } catch (error) {
       if (error?.message === 'The local model did not finish its response.' && !config.signal?.aborted) {
@@ -200,7 +204,9 @@ export async function generateTestQuestion(input, config) {
     const reason = boundedText(result?.reason, 280);
     const options = Array.isArray(result?.options) ? result.options.map((option) => cleanOption(option, 140)) : [];
     const uniqueOptions = new Set(options.map((option) => normalize(option).replace(/[.!?…]+$/u, '')));
-    if (prompt && reason && ![topic, previousQuestion].some((previous) => normalize(prompt) === normalize(previous)) &&
+    const repeatsPrevious = previousQuestion && normalize(prompt) === normalize(previousQuestion);
+    const echoesNonQuestionTopic = !topicIsQuestion && normalize(prompt) === normalize(topic);
+    if (prompt && reason && !repeatsPrevious && !echoesNonQuestionTopic &&
         options.length === 3 && options.every(Boolean) && uniqueOptions.size === 3 &&
         [0, 1, 2].includes(result.answer) && supportedQuote(result.quote, section)) {
       return { kind: 'question', question: { prompt, options, answer: result.answer, source: sourceFor(lesson, section) } };

@@ -55,19 +55,21 @@ export function answerFractionComparison(lesson, question) {
   };
 }
 
-export async function requestModelJson({ messages, schema, maxTokens, temperature = 0, modelPort, signal }) {
+export async function requestModelJson({ messages, schema, maxTokens, temperature = 0, repeatPenalty, modelPort, signal }) {
+  const body = {
+    messages,
+    temperature,
+    max_tokens: maxTokens,
+    chat_template_kwargs: { enable_thinking: false },
+    response_format: { type: 'json_object', schema },
+  };
+  if (typeof repeatPenalty === 'number') body.repeat_penalty = repeatPenalty;
   const response = await fetch(`http://127.0.0.1:${modelPort}/v1/chat/completions`, {
     method: 'POST',
     redirect: 'error',
     headers: { 'content-type': 'application/json' },
     signal: AbortSignal.any([signal, AbortSignal.timeout(40_000)]),
-    body: JSON.stringify({
-      messages,
-      temperature,
-      max_tokens: maxTokens,
-      chat_template_kwargs: { enable_thinking: false },
-      response_format: { type: 'json_object', schema },
-    }),
+    body: JSON.stringify(body),
   });
   if (!response.ok) throw new Error('Local model request failed.');
   const completion = (await response.json()).choices?.[0];

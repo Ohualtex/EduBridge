@@ -198,3 +198,25 @@ test('matches section text beyond answer terms and answers general questions whe
   assert.equal(general.source, undefined);
   assert.match(general.answer, /yapı birimidir/);
 });
+
+test('allows a question-shaped topic as the quiz prompt while still blocking repeats', async (context) => {
+  const questionTopic = '3/8 ile 5/8 arasında hangisi daha büyük?';
+  stubModel(context, () => ({
+    prompt: questionTopic,
+    options: ['3/8', '5/8', '4/8'],
+    answer: 1,
+    reason: 'Paydalar eşitken payı büyük olan kesir daha büyüktür.',
+    quote: 'Paydalar eşitse parçalar aynı büyüklüktedir.',
+  }));
+  const first = await generateTestQuestion({
+    topic: questionTopic,
+    source: { lessonId: 'fraction-comparisons', id: 'same-denominator' },
+  }, localModel);
+  assert.equal(first.kind, 'question');
+  const repeated = await generateTestQuestion({
+    topic: questionTopic,
+    previousQuestion: questionTopic,
+    source: { lessonId: 'fraction-comparisons', id: 'same-denominator' },
+  }, localModel);
+  assert.equal(repeated.kind, 'invalid-generation');
+});
