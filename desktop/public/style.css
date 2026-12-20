@@ -110,7 +110,14 @@ button.secondary:hover, button.quiet:hover { background: var(--wash); }
 .shell.is-resizing .sidebar-resizer::after { background: var(--forest); }
 .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { font-size: 1.55rem; font-weight: 790; letter-spacing: -.045em; }
-#new-chat { margin-top: 20px; text-align: start; }
+#new-chat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  text-align: start;
+}
+#new-chat svg { flex-shrink: 0; }
 button.section-toggle {
   display: inline-flex;
   align-items: center;
