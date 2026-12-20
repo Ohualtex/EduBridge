@@ -120,14 +120,9 @@ function replyMessage(reply) {
 }
 
 function showSidebar(open) {
-  if (narrow.matches) {
-    ui.workspace.classList.toggle('sidebar-open', open);
-    ui.openSidebar.setAttribute('aria-expanded', String(open));
-    if (open) byId('close-sidebar').focus();
-  } else {
-    ui.workspace.classList.toggle('sidebar-collapsed', !open);
-    ui.openSidebar.setAttribute('aria-expanded', String(open));
-  }
+  ui.workspace.classList.toggle('sidebar-open', open);
+  ui.openSidebar.setAttribute('aria-expanded', String(open));
+  if (open && narrow.matches) byId('close-sidebar').focus();
 }
 
 function svgIcon(paths, filled = false) {

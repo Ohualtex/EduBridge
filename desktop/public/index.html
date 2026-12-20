@@ -12,13 +12,7 @@
       <aside class="sidebar" id="sidebar" aria-label="Sohbetler">
         <div class="sidebar-top">
           <strong class="brand">EduBridge</strong>
-          <button type="button" class="quiet icon-action" id="close-sidebar" aria-label="Sohbetler panelini kapat" title="Paneli kapat">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <path d="M9 3v18"/>
-              <path d="m16 15-3-3 3-3"/>
-            </svg>
-          </button>
+          <button type="button" class="quiet mobile-only" id="close-sidebar">Kapat</button>
         </div>
         <button type="button" id="new-chat">+ Yeni sohbet</button>
         <button type="button" class="quiet section-toggle" id="toggle-chats" aria-expanded="true" aria-controls="chat-list">
@@ -33,14 +27,8 @@
 
       <main class="main" id="main">
         <header class="topbar">
-          <button type="button" class="quiet icon-action open-sidebar" id="open-sidebar" aria-label="Sohbetler panelini aç" title="Sohbetleri aç" aria-controls="sidebar" aria-expanded="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <path d="M9 3v18"/>
-              <path d="m14 9 3 3-3 3"/>
-            </svg>
-          </button>
           <strong class="brand mobile-only">EduBridge</strong>
+          <button type="button" class="quiet mobile-only" id="open-sidebar" aria-label="Sohbetler" aria-controls="sidebar" aria-expanded="false">⋯</button>
           <h1 id="screen-title" tabindex="-1">Yeni sohbet</h1>
           <span class="offline">Çevrimdışı</span>
           <button type="button" class="secondary" id="start-test">Test oluştur</button>
