@@ -943,22 +943,36 @@ ui.toggleChats.addEventListener('click', () => {
 
 const sidebarWidthKey = 'edubridge.sidebarWidth.v1';
 
-function defaultSidebarWidth() {
-  return Math.round(Math.min(300, Math.max(190, window.innerWidth * 0.21)));
+function minSidebarWidth() {
+  const newChat = byId('new-chat');
+  const label = newChat?.querySelector('span');
+  const labelWidth = label ? label.getBoundingClientRect().width : 0;
+  if (!labelWidth) return 190;
+  const sidebarStyle = getComputedStyle(ui.sidebar);
+  const buttonStyle = getComputedStyle(newChat);
+  const icon = newChat.querySelector('svg');
+  const pxValue = (val) => Number.parseFloat(val) || 0;
+  const sidebarChrome =
+    pxValue(sidebarStyle.paddingLeft) +
+    pxValue(sidebarStyle.paddingRight) +
+    pxValue(sidebarStyle.borderLeftWidth) +
+    pxValue(sidebarStyle.borderRightWidth);
+  const buttonChrome =
+    pxValue(buttonStyle.paddingLeft) +
+    pxValue(buttonStyle.paddingRight) +
+    pxValue(buttonStyle.borderLeftWidth) +
+    pxValue(buttonStyle.borderRightWidth);
+  const gap = pxValue(buttonStyle.columnGap) || pxValue(buttonStyle.gap);
+  const iconWidth = icon ? icon.getBoundingClientRect().width : 0;
+  return Math.ceil(sidebarChrome + buttonChrome + iconWidth + (icon ? gap : 0) + labelWidth);
 }
 
 function setSidebarWidth(px, save = true) {
   const maxAllowed = Math.min(440, Math.max(220, Math.floor(window.innerWidth * 0.45)));
-  const minAllowed = Math.min(maxAllowed, defaultSidebarWidth());
+  const minAllowed = Math.min(maxAllowed, minSidebarWidth());
   const clamped = Math.round(Math.min(maxAllowed, Math.max(minAllowed, px)));
   ui.sidebarResizer.setAttribute('aria-valuemin', String(minAllowed));
   ui.sidebarResizer.setAttribute('aria-valuemax', String(maxAllowed));
-  if (save && clamped <= minAllowed) {
-    ui.workspace.style.removeProperty('--sidebar-width');
-    ui.sidebarResizer.setAttribute('aria-valuenow', String(minAllowed));
-    try { localStorage.removeItem(sidebarWidthKey); } catch {}
-    return;
-  }
   ui.workspace.style.setProperty('--sidebar-width', `${clamped}px`);
   ui.sidebarResizer.setAttribute('aria-valuenow', String(clamped));
   if (save) {
