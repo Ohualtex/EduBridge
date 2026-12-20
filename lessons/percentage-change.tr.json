@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "percentage-change",
+  "subject": "Matematik",
+  "title": "Yüzde hesaplama ve değişim",
+  "language": "tr",
+  "exampleQuestion": "200 TL’den 250 TL’ye çıkan fiyat yüzde kaç artar?",
+  "sections": [
+    {
+      "id": "percent-change-rule",
+      "title": "Yüzde artış ve azalış",
+      "text": "Bir değerin yüzde değişimi, değişim miktarının başlangıç değerine bölünüp 100 ile çarpılmasıyla bulunur. Artışta yeni değer başlangıç değerinden büyüktür, azalışta küçüktür. Bir sayının belirli bir yüzdesini bulmak için sayı yüzde oranıyla çarpılıp 100’e bölünür.",
+      "hints": ["Önce değişim miktarını bul, sonra mutlaka başlangıç değerine böl."],
+      "answers": [
+        {
+          "id": "how-percent-change",
+          "question": "Yüzde değişim nasıl hesaplanır?",
+          "terms": ["yüzde", "artış", "azalış", "oran", "fiyat", "değişim"],
+          "text": "Değişim miktarını başlangıç değerine bölüp 100 ile çarparak yüzde değişimi bulabilirsin."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "percent-drop",
+        "sourceId": "percent-change-rule",
+        "prompt": "80 öğrencisi olan bir kursta sayı 60’a düştüğünde azalış yüzdesi kaçtır?",
+        "options": ["%20", "%25", "%33"],
+        "answer": 1,
+        "hint": "20 kişilik azalışı başlangıç sayısı olan 80’e oranla."
+      }
+    ]
+  }
+}

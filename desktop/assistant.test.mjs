@@ -54,7 +54,9 @@ test('returns a concise answer card and a source from the selected lesson', asyn
 });
 
 test('loads each subject and grades authored science and Turkish exercises', async () => {
-  assert.deepEqual(lessonCatalog.map(({ subject }) => subject), ['Matematik', 'Fen bilimleri', 'Türkçe']);
+  const subjects = new Set(lessonCatalog.map(({ subject }) => subject));
+  assert.deepEqual([...subjects].sort(), ['Fen bilimleri', 'Matematik', 'Türkçe']);
+  assert.ok(lessonCatalog.every((item) => typeof item.exampleQuestion === 'string' && item.exampleQuestion.length > 0));
   for (const id of ['light-and-shadows', 'main-idea']) {
     const lesson = getLesson(id);
     const [question] = createPractice(lesson);
@@ -176,4 +178,23 @@ test('normalizes quoted excerpts, strips option labels, and retries quiz generat
   }));
   assert.equal((await generateTestQuestion({ topic: 'Gölgenin boyutu', source: shadow }, localModel)).kind,
     'invalid-generation');
+});
+
+test('matches section text beyond answer terms and answers general questions when online', async (context) => {
+  stubModel(context, ({ messages }) => {
+    if (messages[0].content.includes('Ders kaynakları:')) {
+      assert.match(messages[0].content, /light-and-shadows\/shadow-size/);
+      return { answer: 'Opak cisim kaynağı yaklaştıkça gölge büyür.', source: 'light-and-shadows/shadow-size', quote: 'opak cisim ışık kaynağına yaklaştırılırsa gölgesi büyür' };
+    }
+    return { answer: 'Hücre, canlıların temel yapı birimidir.' };
+  });
+  const grounded = await chatReply({ question: 'Opak cisim ışık kaynağına yaklaşınca ne olur?' }, localModel);
+  assert.equal(grounded.kind, 'answer');
+  assert.equal(grounded.source.id, 'shadow-size');
+
+  const general = await chatReply({ question: 'Canlıların en küçük yapı birimi nedir?' }, localModel);
+  assert.equal(general.kind, 'answer');
+  assert.equal(general.general, true);
+  assert.equal(general.source, undefined);
+  assert.match(general.answer, /yapı birimidir/);
 });

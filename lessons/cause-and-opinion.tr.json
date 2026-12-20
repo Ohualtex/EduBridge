@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "cause-and-opinion",
+  "subject": "Türkçe",
+  "title": "Neden-sonuç ve öznel-nesnel yargılar",
+  "language": "tr",
+  "exampleQuestion": "Öznel ve nesnel yargı arasındaki fark nedir?",
+  "sections": [
+    {
+      "id": "cause-effect",
+      "title": "Neden-sonuç ilişkisi",
+      "text": "Neden-sonuç ilişkisi bir olayın neden gerçekleştiğini gösterir. Bir olayın nedenini bulmak için o olaya “Neden?” sorusu sorulur. Amaç-sonuç cümlelerinde ise eylemin hangi amaçla yapıldığı bildirilir.",
+      "hints": ["Yükleme “Neden?” sorusunu yönelt ve cümlede gerçekleşmiş bir sebep ara."],
+      "answers": [
+        {
+          "id": "find-cause",
+          "question": "Neden-sonuç cümlesi nasıl bulunur?",
+          "terms": ["neden", "sonuç", "sebep", "amaç"],
+          "text": "Bir olayın gerçekleşme sebebini bulmak için cümledeki olaya “Neden?” sorusu sorulur."
+        }
+      ]
+    },
+    {
+      "id": "subjective-objective",
+      "title": "Öznel ve nesnel yargılar",
+      "text": "Nesnel yargılar herkesçe kanıtlanabilen bilgilere dayanır. Öznel yargılar okurun veya yazarın kişisel beğenisini, yorumunu ya da değerlendirmesini içerir.",
+      "hints": ["Cümledeki bilgi ölçülüp kanıtlanabiliyor mu, yoksa kişisel bir görüş mü?"],
+      "answers": [
+        {
+          "id": "distinguish-opinion",
+          "question": "Öznel ve nesnel yargı nasıl ayırt edilir?",
+          "terms": ["öznel", "nesnel", "yargı", "kişisel", "kanıt"],
+          "text": "Kanıtlanabilir bilgiler nesnel, kişisel beğeni ve yorum içeren ifadeler öznel yargıdır."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "pick-subjective",
+        "sourceId": "subjective-objective",
+        "prompt": "Aşağıdaki cümlelerden hangisi öznel bir yargı bildirir?",
+        "options": ["Kütüphane saat dokuzda açılıyor", "Bu öykü son yılların en sürükleyici kitabıdır", "Ankara Türkiye’nin başkentidir"],
+        "answer": 1,
+        "hint": "Kişisel beğeni bildiren ifadeyi bul."
+      }
+    ]
+  }
+}

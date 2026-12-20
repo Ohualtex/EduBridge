@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "solid-pressure",
+  "subject": "Fen bilimleri",
+  "title": "Katı basıncı",
+  "language": "tr",
+  "exampleQuestion": "Kar ayakkabısı karda batmayı neden azaltır?",
+  "sections": [
+    {
+      "id": "force-and-area",
+      "title": "Kuvvet, temas alanı ve basınç",
+      "text": "Katı basıncı yüzeye dik kuvvetin temas alanına oranıdır. Kuvvet sabit tutulduğunda temas alanı arttıkça basınç azalır. Temas alanı sabitken yüzeye etki eden dik kuvvet artarsa basınç da artar.",
+      "hints": ["Ağırlık aynı kalırken yere değen yüzey büyürse basıncın nasıl değişeceğini düşün."],
+      "answers": [
+        {
+          "id": "pressure-area",
+          "question": "Temas alanı artınca katı basıncı nasıl değişir?",
+          "terms": ["basınç", "katı", "temas alanı", "kuvvet", "yüzey", "kar ayakkabısı"],
+          "text": "Dik kuvvet sabitken temas alanı büyüdüğünde yüzeye etki eden basınç azalır."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "brick-pressure",
+        "sourceId": "force-and-area",
+        "prompt": "Özdeş bir tuğla geniş yüzeyi üzerine konduğunda kuma daha az batıyor. Bunun nedeni nedir?",
+        "options": ["Ağırlığının azalması", "Temas alanının artmasıyla basıncın azalması", "Tuğlanın yoğunluğunun değişmesi"],
+        "answer": 1,
+        "hint": "Tuğlanın ağırlığı değişmediğine göre yüzey alanına bak."
+      }
+    ]
+  }
+}

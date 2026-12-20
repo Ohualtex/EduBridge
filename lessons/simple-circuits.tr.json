@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "simple-circuits",
+  "subject": "Fen bilimleri",
+  "title": "Basit elektrik devresi",
+  "language": "tr",
+  "exampleQuestion": "Anahtar açıkken ampul neden yanmaz?",
+  "sections": [
+    {
+      "id": "closed-circuit",
+      "title": "Kapalı devre ve anahtarın görevi",
+      "text": "Basit bir elektrik devresinde ampulün yanması için pilin iki ucu ile ampul arasında kapalı bir yol oluşmalıdır. Anahtar açıldığında devredeki yol kesilir ve elektrik akımı geçemez. Bağlantı kablolarında kopukluk varsa devre yine tamamlanmaz.",
+      "hints": ["Pilin artı ve eksi ucundan çıkıp ampulden geçerek geri dönen kesintisiz bir yol çiz."],
+      "answers": [
+        {
+          "id": "open-switch",
+          "question": "Anahtar açıkken ampul neden yanmaz?",
+          "terms": ["anahtar", "devre", "ampul", "pil", "kablo", "elektrik", "yanmaz"],
+          "text": "Açık anahtar pil ile ampul arasındaki iletken yolu keser. Kapalı bir devre oluşmadığı için ampul yanmaz."
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "type": "multiple-choice",
+    "questions": [
+      {
+        "id": "switch-role",
+        "sourceId": "closed-circuit",
+        "prompt": "Pil, ampul ve açık anahtardan oluşan sağlam bir devrede ampulün yanması için ne yapılmalıdır?",
+        "options": ["Anahtar kapatılmalıdır", "Pil çıkarılmalıdır", "Kablolardan biri ayrılmalıdır"],
+        "answer": 0,
+        "hint": "Akımın izleyeceği yolun kesintisiz olması gerekir."
+      }
+    ]
+  }
+}

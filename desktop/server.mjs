@@ -114,5 +114,5 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.requestTimeout = 15_000;
+server.requestTimeout = 45_000;
 server.listen(port, host, () => console.log(`EduBridge is ready at ${origin}`));

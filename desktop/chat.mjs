@@ -36,10 +36,39 @@ function key({ lesson, section }) {
   return `${lesson.id}/${section.id}`;
 }
 
+const stopWords = new Set(['bir', 'bu', 'da', 'de', 'gibi', 'hangi', 'ile', 'için', 'kadar', 'mi', 'mı', 'mu', 'mü', 'nasıl', 'ne', 'neden', 'nedir', 'niye', 'olan', 'peki', 've', 'ya']);
+
+function contentWords(value) {
+  return (normalize(value).match(/[\p{L}\p{N}]+/gu) ?? []).filter((word) => word.length >= 3 && !stopWords.has(word));
+}
+
+function sectionTextScore(section, queryWords) {
+  if (!queryWords.length) return 0;
+  const targetWords = contentWords(`${section.title} ${section.text}`);
+  let score = 0;
+  for (const word of queryWords) {
+    const prefix = word.slice(0, Math.min(5, word.length));
+    if (targetWords.some((candidate) => candidate.startsWith(prefix) || word.startsWith(candidate.slice(0, Math.min(5, candidate.length))))) {
+      score += 1;
+    }
+  }
+  return score;
+}
+
 function rankSources(topic) {
+  const queryWords = contentWords(topic);
   const candidates = lessonCatalog.flatMap(({ id }) => {
     const lesson = getLesson(id);
-    return findAnswerCards(lesson, topic).map(({ section, score }) => ({ lesson, section, score }));
+    const cardScores = new Map();
+    for (const { section, score } of findAnswerCards(lesson, topic)) {
+      cardScores.set(section.id, Math.max(cardScores.get(section.id) ?? 0, score));
+    }
+    return lesson.sections.map((section) => {
+      const cardScore = cardScores.get(section.id) ?? 0;
+      const textScore = sectionTextScore(section, queryWords);
+      const relevant = cardScore > 0 || textScore >= 2 || (queryWords.length === 1 && textScore >= 1);
+      return { lesson, section, score: relevant ? cardScore + textScore : 0 };
+    }).filter(({ score }) => score > 0);
   });
   const sources = new Map();
   for (const candidate of candidates.sort((first, second) => second.score - first.score)) {
@@ -64,6 +93,27 @@ function sourceMaterial(sources) {
   return JSON.stringify(sources.map((source) => ({ id: key(source), text: source.section.text })));
 }
 
+async function generalReply({ question, previousQuestion, previousAnswer }, config) {
+  if (config.signal?.aborted) return insufficient;
+  const messages = [{
+    role: 'system',
+    content: 'Türkçe konuşan, saygılı ve yardımsever bir ortaokul öğretmenisin. Kısa ve doğal yanıt ver.',
+  }];
+  if (previousQuestion && previousAnswer) {
+    messages.push({ role: 'user', content: previousQuestion }, { role: 'assistant', content: previousAnswer });
+  }
+  messages.push({ role: 'user', content: question });
+  const result = await requestModelJson({
+    ...config,
+    messages,
+    schema: objectSchema({ answer: text }),
+    maxTokens: 180,
+    temperature: 0.2,
+  });
+  const answer = boundedText(result?.answer, 500);
+  return answer ? { kind: 'answer', answer, general: true } : invalidGeneration;
+}
+
 export async function chatReply(input, config) {
   const question = boundedText(input.question, 300);
   if (!question) return invalid;
@@ -85,7 +135,7 @@ export async function chatReply(input, config) {
   const sources = includesContext && !matched.some((source) => key(source) === key(priorSource))
     ? [...matched.slice(0, 2), priorSource]
     : matched;
-  if (!sources.length) return insufficient;
+  if (!sources.length) return generalReply({ question, previousQuestion, previousAnswer }, config);
 
   const messages = [{
     role: 'system',
@@ -101,7 +151,7 @@ export async function chatReply(input, config) {
     schema: objectSchema({ answer: text, source: { enum: [...sources.map(key), 'none'] }, quote: text }),
     maxTokens: 260,
   });
-  if (result?.source === 'none') return insufficient;
+  if (result?.source === 'none') return generalReply({ question, previousQuestion, previousAnswer }, config);
   const answer = boundedText(result?.answer, 500);
   const selected = sources.find((source) => key(source) === result?.source);
   if (!answer || !selected || !supportedQuote(result.quote, selected.section)) return invalidGeneration;

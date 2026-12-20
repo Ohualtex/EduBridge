@@ -3,7 +3,8 @@ const ui = {
   workspace: byId('workspace'), sidebar: byId('sidebar'), openSidebar: byId('open-sidebar'),
   chatList: byId('chat-list'), title: byId('screen-title'), startTest: byId('start-test'),
   chat: byId('chat-view'), scroll: byId('chat-scroll'), transcript: byId('transcript'),
-  welcome: byId('welcome'), question: byId('question'), send: byId('send'), stop: byId('stop'),
+  welcome: byId('welcome'), starterList: byId('starter-list'),
+  question: byId('question'), send: byId('send'), stop: byId('stop'),
   test: byId('test-view'), topicForm: byId('topic-form'), topic: byId('topic'),
   testContent: byId('test-content'), source: byId('source-panel'),
   panelTitle: byId('panel-title'), sourceContent: byId('source-content'),
@@ -167,10 +168,14 @@ function renderConversation(follow) {
     answer.append(element('p', reply?.kind === 'answer' ? reply.answer : replyMessage(reply)));
     const actions = element('div', '', 'actions');
     if (reply?.kind === 'answer') {
-      actions.append(
-        sourceButton(reply.source),
-        button('Bu konudan test oluştur', () => startGeneratedTest(turn.question, reply.source), 'primary'),
-      );
+      if (reply.source) {
+        actions.append(
+          sourceButton(reply.source),
+          button('Bu konudan test oluştur', () => startGeneratedTest(turn.question, reply.source), 'primary'),
+        );
+      } else {
+        actions.append(element('span', 'Genel yanıt', 'general-note'));
+      }
     } else if (reply?.kind !== 'pending' && reply?.kind !== 'insufficient' && index === active.turns.length - 1) {
       actions.append(button('Tekrar dene', () => ask(turn)));
     }
@@ -478,12 +483,35 @@ byId('close-sidebar').addEventListener('click', () => {
 });
 byId('close-source').addEventListener('click', () => closeSource());
 byId('library-button').addEventListener('click', (event) => void openLibrary(event.currentTarget));
-byId('example').addEventListener('click', () => {
-  ui.question.value = 'Gölge neden büyür?';
-  active.draft = ui.question.value;
-  persist();
-  ui.question.focus();
-});
+byId('welcome-library').addEventListener('click', (event) => void openLibrary(event.currentTarget));
+
+async function loadStarters() {
+  try {
+    if (!catalog) {
+      const response = await fetch('/api/lessons');
+      if (!response.ok) return;
+      catalog = await response.json();
+    }
+    ui.starterList.replaceChildren(...catalog.map((lesson) => {
+      const card = element('button', '', 'secondary starter');
+      card.type = 'button';
+      card.append(
+        element('span', lesson.subject + ' · ' + lesson.title, 'starter-subject'),
+        element('span', lesson.exampleQuestion, 'starter-question'),
+      );
+      card.addEventListener('click', () => {
+        if (pending) return;
+        ui.question.value = lesson.exampleQuestion;
+        active.draft = ui.question.value;
+        ui.question.form.requestSubmit();
+      });
+      return card;
+    }));
+  } catch {
+    // Keep the welcome view usable even if the lesson list fails to load.
+  }
+}
+void loadStarters();
 byId('question-form').addEventListener('submit', submitQuestion);
 ui.question.addEventListener('input', () => {
   active.draft = ui.question.value;

@@ -53,8 +53,8 @@ for (const filename of filenames) {
 }
 
 export const defaultLessonId = 'fraction-comparisons';
-export const lessonCatalog = Array.from(lessons.values(), ({ id, title, subject, language }) => ({
-  id, title, subject, language,
+export const lessonCatalog = Array.from(lessons.values(), ({ id, title, subject, language, exampleQuestion }) => ({
+  id, title, subject, language, exampleQuestion,
 }));
 
 export function getLesson(id = defaultLessonId) {
