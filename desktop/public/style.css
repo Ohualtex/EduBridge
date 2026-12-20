@@ -198,10 +198,22 @@ button.chat-delete {
 }
 button.chat-delete:hover { background: #fbeaea; }
 button.library-button {
-  margin-top: 9px;
-  border-top-color: var(--line);
-  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: rgba(255, 254, 251, .75);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   text-align: start;
+}
+button.library-button:hover {
+  background: var(--white);
+  border-color: var(--forest);
+  color: var(--forest);
 }
 #chat-list[hidden] + button.library-button { margin-top: auto; }
 .mobile-only { display: none; }

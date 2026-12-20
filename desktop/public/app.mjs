@@ -462,6 +462,10 @@ function renderGrouped(container, items, renderItem, gridClass) {
 
 async function openLibrary(trigger) {
   showSidebar(false);
+  if (trigger === byId('library-button') && !ui.source.hidden && ui.panelTitle.textContent === 'Ders notları') {
+    closeSource();
+    return;
+  }
   const version = openPanel('Ders notları', narrow.matches ? ui.openSidebar : trigger);
   try {
     if (!catalog) {
