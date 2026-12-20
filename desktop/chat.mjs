@@ -134,9 +134,9 @@ export async function chatReply(input, config) {
   const priorSource = previousQuestion && previousAnswer && findSource(input.previous.source);
   const matched = rankSources(question);
   const includesContext = priorSource && followUp.test(normalize(question)) &&
-    (!matched.length || matched[0].lesson.id === priorSource.lesson.id);
-  const sources = includesContext && !matched.some((source) => key(source) === key(priorSource))
-    ? [...matched.slice(0, 2), priorSource]
+    (!matched.length || matched.some((source) => source.lesson.id === priorSource.lesson.id));
+  const sources = includesContext
+    ? [priorSource, ...matched.filter((source) => key(source) !== key(priorSource))].slice(0, 3)
     : matched;
   if (!sources.length) return generalReply({ question, previousQuestion, previousAnswer }, config);
 
@@ -148,17 +148,32 @@ export async function chatReply(input, config) {
     messages.push({ role: 'user', content: previousQuestion }, { role: 'assistant', content: previousAnswer });
   }
   messages.push({ role: 'user', content: question });
-  const result = await requestModelJson({
-    ...config,
-    messages,
-    schema: objectSchema({ answer: text, source: { enum: [...sources.map(key), 'none'] }, quote: text }),
-    maxTokens: 260,
-  });
-  if (result?.source === 'none') return generalReply({ question, previousQuestion, previousAnswer }, config);
-  const answer = boundedText(result?.answer, 500);
-  const selected = sources.find((source) => key(source) === result?.source);
-  if (!answer || !selected || !supportedQuote(result.quote, selected.section)) return invalidGeneration;
-  return { kind: 'answer', answer, source: sourceFor(selected.lesson, selected.section) };
+  const schema = objectSchema({ answer: text, source: { enum: [...sources.map(key), 'none'] }, quote: text });
+  for (const { temperature, repeatPenalty } of [{ temperature: 0 }, { temperature: 0.25, repeatPenalty: 1.12 }]) {
+    let result;
+    try {
+      result = await requestModelJson({
+        ...config,
+        messages,
+        schema,
+        maxTokens: 260,
+        temperature,
+        repeatPenalty,
+      });
+    } catch (error) {
+      if (error?.message === 'The local model did not finish its response.' && !config.signal?.aborted) {
+        continue;
+      }
+      throw error;
+    }
+    if (result?.source === 'none') return generalReply({ question, previousQuestion, previousAnswer }, config);
+    const answer = boundedText(result?.answer, 500);
+    const selected = sources.find((source) => key(source) === result?.source);
+    if (answer && selected && supportedQuote(result.quote, selected.section)) {
+      return { kind: 'answer', answer, source: sourceFor(selected.lesson, selected.section) };
+    }
+  }
+  return invalidGeneration;
 }
 
 const questionSchema = objectSchema({

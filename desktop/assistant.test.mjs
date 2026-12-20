@@ -327,3 +327,27 @@ test('keeps index.html IDs aligned with app.mjs and avoids duplicate IDs', async
     assert.ok(htmlIds.has(match[1]), `Missing #${match[1]} in index.html`);
   }
 });
+
+test('retries chatReply once with repeat penalty when first attempt hits length limit', async (context) => {
+  let calls = 0;
+  context.mock.method(globalThis, 'fetch', async (_url, options) => {
+    const req = JSON.parse(options.body);
+    calls += 1;
+    if (calls === 1) {
+      assert.equal(req.temperature, 0);
+      return Response.json({ choices: [{ finish_reason: 'length', message: { content: '{}' } }] });
+    }
+    assert.equal(req.temperature, 0.25);
+    assert.equal(req.repeat_penalty, 1.12);
+    return Response.json({
+      choices: [{
+        finish_reason: 'stop',
+        message: { content: JSON.stringify({ answer: 'Gölge cismin arkasında oluşur.', source: 'light-and-shadows/shadow-formation', quote: 'Işık geçirmeyen bir cisim ışığın önüne konduğunda, cismin arkasındaki bazı noktalara doğrudan ışık ulaşmaz.' }) },
+      }],
+    });
+  });
+  const res = await chatReply({ question: 'Gölge nerede oluşur?' }, localModel);
+  assert.equal(calls, 2);
+  assert.equal(res.kind, 'answer');
+  assert.equal(res.source.id, 'shadow-formation');
+});
