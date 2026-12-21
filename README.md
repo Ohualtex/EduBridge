@@ -1,115 +1,91 @@
 # EduBridge
 
-EduBridge, düzenli internet erişimi olmayan 5, 6, 7 ve 8. sınıf öğrencileri için cihazda çalışan çevrimdışı bir eğitim asistanı. Başlangıç paketlerinde matematik, fen bilimleri ve Türkçe derslerinden 24 örnek ünite bulunur. Öğrenci karşılama kartlarından bir soru seçebilir ya da sohbete doğrudan yazabilir; ders notuyla eşleşen yanıtlarda dayanak metni açabilir, alt yönlendirme önerisiyle sohbet önündeki kartta test oluşturabilir ve ders notları alanında kendi notlarını ekleyip düzenleyebilir.
+EduBridge is an offline study assistant for students in grades 5–8 who have access to a phone or school computer and unreliable internet. This repository preserves the prototype built for the BİLTAG Hackathon.
 
-Uygulama sayısal kesir karşılaştırmalarını doğrudan hesaplar. Yerel model, eşleşen ders metinlerini ve önceki sohbet bağlamını kullanarak kaynaklı yanıt verir; yüklü ünitelerle eşleşmeyen selamlaşma ve genel sorularda da ortaokul öğretmeni olarak kısa yanıt üretir. Testlerde uygulama soru yapısını ve kaynak alıntısını denetler, ardından puanı ve yanlış açıklamasını gösterir. Sohbetler yerel olarak saklanabilir, sabitlenebilir veya silinebilir. Modelin eğitim içeriği doğruluğu cihaz testlerinde ayrıca değerlendirilir.
+The prototype includes 24 sample lesson units in Turkish across mathematics, science, and Turkish language. Students can ask a question, open the lesson excerpt behind a sourced answer, generate a short multiple-choice quiz, and request an explanation for a wrong answer. They can also save their own notes and organize their chats. Fraction comparisons are computed directly and work with the model turned off. On desktop, chats, notes, drafts, and quiz progress are saved in the browser profile.
 
-## Windows x64 USB paketi
+## Model preview
 
-Taşınabilir paket 24 ders ünitesini, Node.js’i, llama.cpp CPU çalıştırıcısını, Visual C++ çalışma zamanı dosyalarını ve 2B v4 GGUF modelini yaklaşık 1,43 GB’lık bir klasörde toplar. [Paket hazırlama yönergesi](windows/README.md)
+The [`v0.1-preview` release](https://github.com/Ohualtex/EduBridge/releases/tag/v0.1-preview) contains `2b-v4-step200-Q4_K_M.gguf`, the approximately 1.28 GB Qwen3.5-2B model fine-tuned for the prototype and quantized to four bits. The release notes record the checksum, test configuration, and known model limitations. Generated answers and quiz answer keys can contain errors.
 
-1. `dist/EduBridge-Windows-x64` klasörünü bütünüyle USB’ye kopyalayın.
-2. Hedef Windows bilgisayara klasörü kopyalayın ve `EduBridge.cmd` dosyasını açın.
-3. Tarayıcı otomatik açılmazsa `http://127.0.0.1:4173` adresine gidin. Yerel model yüklenirken dersleri açabilirsiniz.
+Once the app and model files are on the device, inference runs locally. Download the model and build inputs while you have an internet connection.
 
-Paketin dosya bütünlüğü ve başlatıcı akışı macOS’ta doğrulandı. Temiz Windows x64 cihazda ağ kapalıyken ilk açılış ve model akışı doğrulaması bekliyor. [Windows doğrulama adımları](windows/README.md#temiz-windows-bilgisayarda-doğrulama)
+## Windows x64 USB package
 
-## Masaüstünde geliştirici kurulumu
+The portable bundle includes Node.js, the llama.cpp CPU runtime, Visual C++ runtime files, the preview model, and all 24 lesson units. The assembled folder is approximately 1.43 GB. [Build the Windows USB package](windows/README.md).
 
-Node.js 22 veya üzeri, uygun bir `llama-server` çalıştırılabilir dosyası ve bir GGUF modeli gerekir. Ders içerikleri ve arayüz depoyla gelir. Çalışma sırasında dış bağlantı veya API anahtarı gerekmez.
+1. Copy the entire `dist/EduBridge-Windows-x64` folder to a USB drive.
+2. Copy the folder from the USB drive to the target Windows computer and double-click `EduBridge.cmd`.
+3. If the browser does not open automatically, go to `http://127.0.0.1:4173`. Lessons are available while the model loads.
 
-İlk deneme için [llama.cpp b13504](https://github.com/ggml-org/llama.cpp/releases/tag/b13504) (veya `b12005`) ile ön-yayın modeli [`2b-v4-step200-Q4_K_M.gguf`](https://github.com/Ohualtex/EduBridge/releases/tag/v0.1-preview), [Qwen3.5-0.8B Q4_0](https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/blob/main/Qwen3.5-0.8B-Q4_0.gguf) ya da daha güçlü donanımlar için `Qwen3.5-2B Q4_K_M` kullanılabilir. Paketleri bir kez indirip hedef bilgisayara kopyalayın.
+Package checksums and launcher behavior were verified on macOS with the macOS llama.cpp runtime. First launch on a clean Windows x64 computer with networking disabled remains unverified. [Windows verification checklist](windows/README.md#verify-on-a-clean-windows-computer).
+
+## Desktop development setup
+
+Use Node.js 22 or later, [llama.cpp b13504](https://github.com/ggml-org/llama.cpp/releases/tag/b13504) for your platform, and a local GGUF model. The [EduBridge preview model](https://github.com/Ohualtex/EduBridge/releases/tag/v0.1-preview) is the model used for the demo. [Qwen3.5-0.8B Q4_0](https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/blob/main/Qwen3.5-0.8B-Q4_0.gguf) is a smaller baseline for local experiments.
+
+Start the model server in one terminal.
 
 ```sh
-llama-server -m /path/to/model.gguf --host 127.0.0.1 --port 8080 -c 2048 --parallel 1 --reasoning off --offline --no-webui -ngl 0
+llama-server -m /path/to/model.gguf --host 127.0.0.1 --port 8080 -c 2048 --parallel 1 --reasoning off --offline --no-ui -ngl 0
 ```
 
-İkinci terminalde depo klasöründen başlatın.
+From the repository root, start the application in a second terminal.
 
 ```sh
 npm start
 ```
 
-Tarayıcıda `http://127.0.0.1:4173` adresini açın. Uygulama ve model portlarını `EDUBRIDGE_PORT` ve `EDUBRIDGE_MODEL_PORT` ile değiştirebilirsiniz. Model kapalıyken ders notları ve sayısal kesir karşılaştırmaları açılır. Sohbet, notlar, taslak ve test ilerlemesi yerel tarayıcı profilinde saklanır.
+Open `http://127.0.0.1:4173`. Set `EDUBRIDGE_PORT` or `EDUBRIDGE_MODEL_PORT` to change the application or model port, respectively.
 
-## Android'de derleme ve çalıştırma
+## Build and run on Android
 
-`android/` dizini `arm64-v8a` cihazlar için yerel `llama-server`, loopback HTTP sunucusu (`127.0.0.1`) ve WebView kabuğu içerir (`minSdk 26`).
+The Android app supports `arm64-v8a` devices on Android 8.0 (API 26) and later. It uses a local llama-server process, a loopback HTTP server, and a WebView that shares the desktop interface.
 
-1. Android ARM64 `llama.cpp` (`b13504`) ikili dosyalarını indirin:
+1. From the repository root, download the pinned Android ARM64 llama.cpp binaries.
 
-```sh
-./android/scripts/fetch-llama-android.sh
-```
+   ```sh
+   ./android/scripts/fetch-llama-android.sh
+   ```
 
-2. JDK 17 veya 21 ile debug APK oluşturun (`syncEduBridgeAssets` görevi `desktop/public` ve `lessons/*.json` dosyalarını otomatik olarak uygulama varlıklarına kopyalar):
+2. Build the debug APK with JDK 17 or 21 and Android SDK Platform 36. Gradle copies the shared web assets and lesson files into the APK.
 
-```sh
-cd android
-./gradlew assembleDebug
-```
+   ```sh
+   cd android
+   ./gradlew assembleDebug
+   ```
 
-Uygulama ilk açılışta cihaz depolamasından bir `.gguf` modeli seçmenizi ister ve seçilen modeli yerel olarak çalıştırır. İstenirse model yüklemeden çevrimdışı ders notları ve kesir karşılaştırma araçlarıyla devam edilebilir.
+3. Install `android/app/build/outputs/apk/debug/app-debug.apk` on the phone, copy a `.gguf` file to local storage, and select it on first launch. You can also continue in lesson mode without loading a model.
 
-## Doğrulama
+The preview model was tested on a physical ARM64 Android phone. Performance on lower-memory phones remains unverified.
 
-Masaüstü ve ortak ders/sohbet mantığı (19 test):
+## Tests
+
+Run the desktop suite from the repository root.
 
 ```sh
 npm test
 ```
 
-Android JVM birim testleri (10 test: `EduBridgeLessonsTest`, `EduBridgeChatEngineTest`, `LocalHttpServerTest`):
+Run the Android JVM tests from `android/`.
 
 ```sh
-cd android
 ./gradlew testDebugUnitTest
 ```
 
-Testler sayısal kesir çözümlerini, 24 ders paketinin doğrulamasını, metin içi kaynak seçimini, genel sohbet yanıtını, `127.0.0.1` HTTP uçlarını, alıştırma/test değerlendirmesini ve arayüz kimlik uyumunu kontrol eder. Model çağrısı taklit edilerek devam sorusu, geçersiz kaynak alıntısı, alıntı/seçenek etiketi temizliği, tekrarlı veya boş test seçenekleri ve yanlış seçime yönelik geri bildirim de sınanır.
+The final verified snapshot passed 19 desktop tests and 10 Android JVM tests. The suites cover fraction comparisons, lesson-pack validation, source selection, generated-answer validation, quiz grading, and the Android loopback server. Tests that mock model responses check application behavior. Model output quality was evaluated separately.
 
-## Depo yapısı
+## Repository layout
 
 ```text
 EduBridge/
-├── android/                                  # Çevrimdışı Android (arm64-v8a) uygulaması
-│   ├── app/
-│   │   ├── build.gradle.kts
-│   │   └── src/
-│   │       ├── main/
-│   │       │   ├── AndroidManifest.xml
-│   │       │   ├── kotlin/com/edubridge/app/
-│   │       │   │   ├── EduBridgeChatEngine.kt  # Kaynaklı sohbet, test ve açıklama motoru
-│   │       │   │   ├── EduBridgeLessons.kt     # Ders yükleyici, arama ve kesir çözücü
-│   │       │   │   ├── LlamaServerRunner.kt    # Yerel libllama_server.so yaşam döngüsü
-│   │       │   │   ├── LocalHttpServer.kt      # 127.0.0.1 HTTP sunucusu ve /api/* uçları
-│   │       │   │   └── MainActivity.kt         # GGUF kurulum ekranı ve WebView kabuğu
-│   │       │   └── res/                        # Uygulama simgeleri, temalar ve ağ/yedek ayarları
-│   │       └── test/kotlin/com/edubridge/app/  # JVM birim testleri
-│   │           ├── EduBridgeChatEngineTest.kt
-│   │           ├── EduBridgeLessonsTest.kt
-│   │           └── LocalHttpServerTest.kt
-│   ├── scripts/
-│   │   └── fetch-llama-android.sh            # llama.cpp b13504 ARM64 kütüphanelerini indirir
-│   ├── build.gradle.kts
-│   ├── gradle.properties
-│   └── settings.gradle.kts
-├── desktop/                                  # Node.js masaüstü sunucusu ve ortak web arayüzü
-│   ├── public/                               # Android WebView tarafından da paylaşılan ön yüz
-│   │   ├── app.mjs
-│   │   ├── index.html
-│   │   ├── quiz.mjs
-│   │   └── style.css
-│   ├── assistant.mjs                         # Genel/kaynaklı sohbet ve alıştırma yardımcıları
-│   ├── assistant.test.mjs                    # Node.js test paketi (19 test)
-│   ├── chat.mjs                              # Sohbet yönlendirme, test üretimi ve alıntı denetimi
-│   ├── lessons.mjs                           # Ders yükleyici, kesir çözücü ve soru eşleştirme
-│   └── server.mjs                            # Yerel HTTP sunucusu
-├── lessons/                                  # 5–8. sınıf Matematik, Fen Bilimleri, Türkçe (24 JSON)
-├── windows/                                  # Windows x64 taşınabilir USB paketi
-│   ├── build_package.py                     # Sabit girdileri denetler ve dağıtım klasörünü hazırlar
-│   ├── EduBridge.cmd                        # Çift tıklamayla açılan başlatıcı
-│   └── launch.mjs                           # Yerel uygulama ve model süreçlerini yönetir
+├── android/                 # ARM64 Android app, local model runner, and JVM tests
+│   ├── app/                 # Kotlin app, WebView shell, and Android assets
+│   └── scripts/             # Fetches the pinned Android llama.cpp binaries
+├── desktop/                 # Node.js local server, lesson engine, and desktop tests
+│   └── public/              # Web interface shared by desktop and Android
+├── lessons/                 # 24 Turkish lesson units for grades 5–8
+├── windows/                 # Windows x64 bundle builder, launcher, and setup guide
 ├── package.json
 └── README.md
 ```
